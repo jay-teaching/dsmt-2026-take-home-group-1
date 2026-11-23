@@ -1,6 +1,6 @@
 import marimo
 
-__generated_with = "0.17.8"
+__generated_with = "0.25.2"
 app = marimo.App(width="medium")
 
 with app.setup:
@@ -97,7 +97,18 @@ def _(preprocess_telco, telco_df):
     cleaned_df, X_scaled, y, scaler, feature_names = preprocess_telco(telco_df)
     print("Chosen features:", feature_names)
     cleaned_df.head()
-    return X_scaled, scaler, y
+    return X_scaled, cleaned_df, scaler, y
+
+
+@app.cell
+def _(cleaned_df):
+    print("MonthlyCharges range")
+    print(f'min:{cleaned_df["MonthlyCharges"].min()} max:{cleaned_df["MonthlyCharges"].max()}') 
+    #Good to know this for defining the max input
+    print('\n')
+    print("tenure range")
+    print(f'min:{cleaned_df["tenure"].min()} max:{cleaned_df["tenure"].max()}') #this too
+    return
 
 
 @app.cell
