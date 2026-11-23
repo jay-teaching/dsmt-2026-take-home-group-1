@@ -10,13 +10,8 @@ with app.setup:
     import marimo as mo
     import pandas as pd
     from sklearn.linear_model import LogisticRegression
-    from sklearn.metrics import (
-        accuracy_score,
-        classification_report,
-        confusion_matrix,
-        f1_score,
-        roc_auc_score,
-    )
+    from sklearn.metrics import (accuracy_score, classification_report,
+                                 confusion_matrix, f1_score, roc_auc_score)
     from sklearn.model_selection import train_test_split
     from sklearn.preprocessing import StandardScaler
 
@@ -103,11 +98,15 @@ def _(preprocess_telco, telco_df):
 @app.cell
 def _(cleaned_df):
     print("MonthlyCharges range")
-    print(f'min:{cleaned_df["MonthlyCharges"].min()} max:{cleaned_df["MonthlyCharges"].max()}') 
-    #Good to know this for defining the max input
-    print('\n')
+    print(
+        f"min:{cleaned_df['MonthlyCharges'].min()} max:{cleaned_df['MonthlyCharges'].max()}"
+    )
+    # Good to know this for defining the max input
+    print("\n")
     print("tenure range")
-    print(f'min:{cleaned_df["tenure"].min()} max:{cleaned_df["tenure"].max()}') #this too
+    print(
+        f"min:{cleaned_df['tenure'].min()} max:{cleaned_df['tenure'].max()}"
+    )  # this too
     return
 
 
