@@ -1,0 +1,56 @@
+#!/bin/sh
+
+staged=$(git diff --cached --name-only --diff-filter=ACMR -- '*.py')
+if [ -z "$staged" ]; then
+    exit 0
+fi
+
+failed=0
+fixed=0
+
+# Hooks have no keyboard input, and none at all when run from VS Code,
+# so only prompt when a terminal is attached.
+ask_to_fix() {
+    [ -t 1 ] && [ -r /dev/tty ] || return 1
+    printf "%s Automatically fix? (y/N) " "$1"
+    read answer < /dev/tty
+    [ "$answer" = "y" ]
+}
+
+if ! uvx ruff check $staged; then
+    if ask_to_fix "Lint failed."; then
+        uvx ruff check --fix $staged
+        fixed=1
+    else
+        failed=1
+    fi
+fi
+
+if ! uvx ruff format --check $staged; then
+    if ask_to_fix "Formatting failed."; then
+        uvx ruff format $staged
+        fixed=1
+    else
+        failed=1
+    fi
+fi
+
+if ! uvx ty check $staged; then
+    failed=1
+    echo "Type check failed. Fix these by hand."
+fi
+
+if [ "$failed" -eq 1 ]; then
+    echo "Commit blocked."
+    exit 1
+fi
+
+if [ "$fixed" -eq 1 ]; then
+    if ! uvx ruff check $staged || ! uvx ruff format --check $staged; then
+        echo "Some problems could not be fixed automatically. Commit blocked."
+        exit 1
+    fi
+    git add $staged
+    echo "Fixes applied and staged."
+fi
+exit 0
