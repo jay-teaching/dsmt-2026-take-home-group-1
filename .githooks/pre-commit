@@ -1,41 +1,64 @@
-#!/bin/sh
+#!/usr/bin/env bash
 
 staged=$(git diff --cached --name-only --diff-filter=ACMR -- '*.py')
-if [ -z "$staged" ]; then
-    exit 0
-fi
+dirty=$(git diff --name-only -- '*.py')
 
+hash_dirty_files() {
+    for file in $dirty; do git hash-object "$file"; done
+}
+dirty_hashes=$(hash_dirty_files)
 failed=0
-fixed=0
 
 # Hooks have no keyboard input, and none at all when run from VS Code,
 # so only prompt when a terminal is attached.
-ask_to_fix() {
-    [ -t 1 ] && [ -r /dev/tty ] || return 1
-    printf "%s Automatically fix? (y/N) " "$1"
-    read answer < /dev/tty
-    [ "$answer" = "y" ]
+interactive=0
+if [ -t 1 ] && [ -r /dev/tty ]; then
+    interactive=1
+fi
+
+ask_scope() {
+    if [ "$interactive" -eq 0 ]; then
+        echo no
+        return
+    fi
+    printf "%s Fix [a]ll files, [s]taged files only, or [N]o? " "$1" > /dev/tty
+    read -r answer < /dev/tty
+    case "$answer" in
+        a) echo all ;;
+        s) echo staged ;;
+        *) echo no ;;
+    esac
 }
 
-if ! uvx ruff check $staged; then
-    if ask_to_fix "Lint failed."; then
-        uvx ruff check --fix $staged
-        fixed=1
-    else
+run_fix() {
+    local scope=$1
+    shift
+    if [ "$scope" = all ]; then
+        "$@"
+    elif [ -n "$staged" ]; then
+        "$@" $staged
+    fi
+}
+
+if ! uvx ruff check; then
+    scope=$(ask_scope "Lint failed.")
+    if [ "$scope" = no ]; then
         failed=1
+    else
+        run_fix "$scope" uvx ruff check --fix
     fi
 fi
 
-if ! uvx ruff format --check $staged; then
-    if ask_to_fix "Formatting failed."; then
-        uvx ruff format $staged
-        fixed=1
-    else
+if ! uvx ruff format --check; then
+    scope=$(ask_scope "Formatting failed.")
+    if [ "$scope" = no ]; then
         failed=1
+    else
+        run_fix "$scope" uvx ruff format
     fi
 fi
 
-if ! uvx ty check $staged; then
+if ! uvx ty check; then
     failed=1
     echo "Type check failed. Fix these by hand."
 fi
@@ -45,12 +68,27 @@ if [ "$failed" -eq 1 ]; then
     exit 1
 fi
 
-if [ "$fixed" -eq 1 ]; then
-    if ! uvx ruff check $staged || ! uvx ruff format --check $staged; then
-        echo "Some problems could not be fixed automatically. Commit blocked."
-        exit 1
-    fi
-    git add $staged
-    echo "Fixes applied and staged."
+# Staging a fixed file that also has unstaged edits would commit those edits too.
+if [ "$(hash_dirty_files)" != "$dirty_hashes" ]; then
+    echo "The fixes changed files that also have unstaged edits:"
+    echo "$dirty"
+    echo "Stage or stash those edits, then commit again. Commit blocked."
+    exit 1
+fi
+
+fixed=$(comm -13 <(echo "$dirty" | sort) <(git diff --name-only -- '*.py' | sort))
+if [ -n "$fixed" ]; then
+    git add $fixed
+    echo "Fixed and staged:"
+    echo "$fixed"
+fi
+
+if [ -n "$staged" ] && ! { uvx ruff check -q $staged && uvx ruff format --check -q $staged; }; then
+    echo "Staged files still have problems that could not be fixed automatically. Commit blocked."
+    exit 1
+fi
+
+if ! { uvx ruff check -q && uvx ruff format --check -q; } > /dev/null 2>&1; then
+    echo "Warning: files outside this commit still have problems. CI will fail until they are fixed."
 fi
 exit 0
