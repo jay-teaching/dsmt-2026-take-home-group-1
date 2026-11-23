@@ -9,8 +9,8 @@ hash_dirty_files() {
 dirty_hashes=$(hash_dirty_files)
 failed=0
 
-# Hooks have no keyboard input, and none at all when run from VS Code,
-# so only prompt when a terminal is attached.
+# Without a terminal (e.g. committing from VS Code) we can't prompt,
+# so we only report problems and let the commit through.
 interactive=0
 if [ -t 1 ] && [ -r /dev/tty ]; then
     interactive=1
@@ -63,7 +63,18 @@ if ! uvx ty check; then
     echo "Type check failed. Fix these by hand."
 fi
 
+if [ "$failed" -eq 1 ] && [ "$interactive" -eq 0 ]; then
+    echo "Warning: committing with the problems above. CI will fail until they are fixed."
+    exit 0
+fi
+
 if [ "$failed" -eq 1 ]; then
+    printf "Would you still like to commit? (y/N) "
+    read -r answer < /dev/tty
+    if [ "$answer" = "y" ]; then
+        echo "Committing with problems. CI will fail until they are fixed."
+        exit 0
+    fi
     echo "Commit blocked."
     exit 1
 fi
