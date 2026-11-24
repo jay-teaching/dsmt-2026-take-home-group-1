@@ -9,14 +9,14 @@ dependencies = [
     "joblib>=1.6.0",
     "marimo>=0.25.2",
     "pandas>=3.1.0",
+    "requests>=2.34.2",
     "scikit-learn>=1.9.1",
+    "streamlit>=1.67.0",
 ]
 
 [dependency-groups]
 dev = [
-    "fastapi>=0.165.0",
     "pytest>=9.2.0",
-    "streamlit>=1.67.0",
 ]
 
 [tool.ruff.lint]
