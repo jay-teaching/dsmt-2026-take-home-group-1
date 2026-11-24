@@ -10,7 +10,11 @@ Requires Docker. From the repo root:
 docker compose up --build -d
 ```
 
-Then open **http://localhost:4548**.
+Then open the streamlit frontend in your browser: 
+
+**http://localhost:4548** if you are running it locally<br/>
+**https://(codespace-name-with-suffix)-4548.app.github.dev** if you are in a codespace <br/>
+*You can find the url under "Ports" (right next to the "Terminal" tab)*
 
 Stop it with:
 
@@ -22,7 +26,7 @@ The backend can take a few seconds to start, so clicking Predict straight away m
 
 ## API
 
-The backend runs on http://localhost:4547. Interactive docs are at http://localhost:4547/docs.
+The backend runs on port 4547. Interactive docs are under /docs.
 
 | Method | Path | Purpose |
 |---|---|---|
