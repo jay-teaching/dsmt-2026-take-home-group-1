@@ -1,0 +1,22 @@
+# Pick a base image
+FROM python:3.12-slim
+
+# Install uv as per official docs
+COPY --from=ghcr.io/astral-sh/uv:latest /uv /uvx /bin/
+
+# Copy uv project configuration
+COPY pyproject.toml .
+COPY uv.lock .
+COPY .python-version .
+
+# Install dependencies with uv (exclude dev group dependencies)
+RUN uv sync --no-dev
+
+#Copy frontend
+COPY frontend.py .
+
+# Expose port for backend
+EXPOSE 4548
+
+#Command at container startup
+CMD ["uv","run","streamlit","run","frontend.py", "--server.port", "4548"]
