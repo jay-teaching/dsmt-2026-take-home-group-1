@@ -147,7 +147,7 @@ def _(df, np, pd):
         "payment_credit",
         "payment_electronic",
         "payment_mailed",
-        "Churn_dummy"
+        "Churn_dummy", 
     ]].copy()
 
     df_final = df_final.rename(columns={
@@ -156,7 +156,6 @@ def _(df, np, pd):
     })
 
     print(df_final.head(20))
-
     return (df_final,)
 
 
@@ -225,71 +224,98 @@ def _(mo):
     return
 
 
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    ### New model Training :
+    """)
+    return
+
+
 @app.cell
-def _(df_final, pd):
+def _(df_final):
 
     import joblib
     from pathlib import Path
 
+    from sklearn.pipeline import Pipeline
     from sklearn.linear_model import LogisticRegression
     from sklearn.preprocessing import StandardScaler
-    from sklearn.metrics import (
-        accuracy_score,
-        precision_score,
-        recall_score,
-        f1_score,
-        roc_auc_score
-    )
+    from sklearn.metrics import accuracy_score,precision_score,recall_score,f1_score,roc_auc_score
 
-    # 1. Define features
-    new_features = [
-        "tenure",
-        "MonthlyCharges",
-        "TechSupport_yes",
-        "1year_contract",
-        "2year_contract",
-        "PaperlessBilling"
-    ]
+    # Define features to add in the new  model 
+    new_features = ["tenure","MonthlyCharges","TechSupport_yes","1year_contract","2year_contract","PaperlessBilling"]
 
-
+    X_train_new = df_final[new_features]
     y_train = df_final["Churn_dummy"]
 
-    # 2. Train new Logistic Regression model
-    new_scaler = StandardScaler()
 
-    X_train_new = new_scaler.fit_transform(
-        df_final[new_features]
-    )
+    #Create model
+    new_model = Pipeline([
+        ("scaler", StandardScaler()),
+        ("model", LogisticRegression(solver="newton-cholesky"))
+    ])
 
-    new_model = LogisticRegression(solver="newton-cholesky")
-
+    # Train the pipeline
     new_model.fit(X_train_new, y_train)
 
+    #Train NEw model 
     y_pred_new = new_model.predict(X_train_new)
     y_proba_new = new_model.predict_proba(X_train_new)[:, 1]
 
-    # 3. Import old model and scaler
-    telco_logistic_regression = joblib.load(
-        Path("models") / "telco_logistic_regression.joblib"
+    print(y_proba_new)
+    return (
+        Path,
+        accuracy_score,
+        f1_score,
+        joblib,
+        new_model,
+        precision_score,
+        recall_score,
+        roc_auc_score,
+        y_pred_new,
+        y_proba_new,
+        y_train,
     )
+
+
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    ### Comparison to the old model
+    """)
+    return
+
+
+@app.cell
+def _(
+    Path,
+    accuracy_score,
+    df_final,
+    f1_score,
+    joblib,
+    pd,
+    precision_score,
+    recall_score,
+    roc_auc_score,
+    y_pred_new,
+    y_proba_new,
+    y_train,
+):
+    #Import old model and scaler
+    telco_logistic_regression = joblib.load(Path("models") / "telco_logistic_regression.joblib")
 
     old_model = telco_logistic_regression["model"]
     old_scaler = telco_logistic_regression["scaler"]
 
-    # 4. Prepare old model features
-    X_train_old = old_scaler.transform(
-        df_final[[
-        "tenure",
-        "MonthlyCharges",
-        "TechSupport_yes"
-    ]]
-    )
+    #Prepare data
+    X_train_old = old_scaler.transform(df_final[["tenure","MonthlyCharges","TechSupport_yes"]])
 
-    # 5. Predict with old model
+    #Predict with old model
     y_pred_old = old_model.predict(X_train_old)
     y_proba_old = old_model.predict_proba(X_train_old)[:, 1]
 
-    # 6. Compare model performances
+    #compares model performances 
     models = {
         "New Model": (y_pred_new, y_proba_new),
         "Old Model": (y_pred_old, y_proba_old)
@@ -310,45 +336,39 @@ def _(df_final, pd):
     results_df = pd.DataFrame(results)
 
     print(results_df.round(3))
-
-    """
-
-    #import training librairies
-    import joblib
-    from pathlib import Path
-    from sklearn.linear_model import LogisticRegression
-    from sklearn.preprocessing import StandardScaler
-    from sklearn.metrics import accuracy_score,precision_score,recall_score,f1_score,roc_auc_score 
+    #0.793
+    #0.639
+    #0.511
+    #0.568
+    #0.833
+    return
 
 
-    # create training and prediction data 
-    new_scaler = StandardScaler()
-    X_train = new_scaler.fit_transform(df_final[["tenure","MonthlyCharges","TechSupport_yes","1year_contract","2year_contract","PaperlessBilling"]])
-
-    y_train = df_final["Churn_dummy"]
-
-    # Predict churn with New Model 
-    ext_telco_logistic_regression = LogisticRegression(solver='newton-cholesky')
-    ext_telco_logistic_regression.fit(X_train, y_train)
-    y_pred_new = ext_telco_logistic_regression.predict(X_train)
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    Conclusion :
+    - New model recall is significatively higher than the old model
+    - Accuracy and precision are similar to the previous model
+    """)
+    return
 
 
-    #Import old model and old scaler 
-    telco_logistic_regression = joblib.load(Path("models") / "telco_logistic_regression.joblib")
-    old_model = telco_logistic_regression["model"]
-    old_scaler = telco_logistic_regression["scaler"]
-
-    #create data set for old model
-    old_X_train = old_scaler.transform(df_final[["tenure","MonthlyCharges","TechSupport_yes"]]) 
-
-
-    y_pred_old = old_model.predict(old_X_train)
-    """
+@app.cell(hide_code=True)
+def _(mo):
+    mo.md(r"""
+    ### Export new model
+    """)
     return
 
 
 @app.cell
-def _():
+def _(Path, joblib, new_model):
+    Path("models").mkdir(exist_ok=True)
+
+    joblib.dump(new_model,Path("models") / "ext_telco_logistic_regression.joblib")
+
+    print("Pipeline successfully exported!")
     return
 
 
