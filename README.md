@@ -30,8 +30,63 @@ The backend runs on port 4547. Interactive docs are under /docs.
 
 | Method | Path | Purpose |
 |---|---|---|
-| `GET` | `/health` | Health check |
-| `POST` | `/model/predict` | Returns the churn probability |
+| `GET` | `/health` | Checks whether the API and both prediction models are working |
+| `GET` | `/schema` | Returns the JSON schema for the six-feature customer model |
+| `POST` | `/predict` | Returns a prediction from the six-feature model |
+| `POST` | `/predict_old` | Returns a prediction from the three-feature model |
+| `POST` | `/predict_both` | Returns predictions from both models |
+
+### Customer fields
+
+The `/predict` and `/predict_both` endpoints accept:
+
+| Field | API name | JSON type | Description |
+|---|---|---|---|
+| `tenure` | `tenure` | integer | Months the customer has stayed |
+| `MonthlyCharges` | `monthly` | number | Amount charged per month |
+| `TechSupport_yes` | `techsupport` | integer | Whether the customer has tech support (`1` or `0`) |
+| `one_year_contract` | `1year_contract` | integer | Whether the customer has a one-year contract (`1` or `0`) |
+| `two_year_contract` | `2year_contract` | integer | Whether the customer has a two-year contract (`1` or `0`) |
+| `PaperlessBilling` | `PaperlessBilling` | integer | Whether the customer uses paperless billing (`1` or `0`) |
+
+The `/predict_old` endpoint uses the three-feature customer model and accepts only:
+
+```json
+{
+  "tenure": 12,
+  "monthly": 70.5,
+  "techsupport": 1
+}
+```
+
+### Response formats
+
+`POST /predict` and `POST /predict_old` return:
+
+```json
+{"prediction": 0.42}
+```
+
+`POST /predict_both` returns:
+
+```json
+{
+  "old_prediction": 0.38,
+  "new_prediction": 0.42
+}
+```
+
+`GET /health` reports the status of the API and models. A healthy response includes test predictions from both models:
+
+```json
+{
+  "status": "healthy",
+  "api": "running",
+  "model": "working",
+  "old_test_prediction": 0.25,
+  "new_test_prediction": 0.31
+}
+```
 
 
 ## The models 
