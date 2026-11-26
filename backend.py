@@ -1,38 +1,103 @@
+"""API for making churn predictions using a FastAPI server.
+
+Add fastapi and uvicorn to your environment with:
+    uv add fastapi uvicorn
+
+To serve the API, run:
+    uv run uvicorn api:app --reload
+"""
+
 from fastapi import FastAPI
 from pydantic import BaseModel, Field
 
-from prediction import make_prediction
+from prediction import new_make_prediction, old_make_prediction
 
 
-class PredictionRequest(BaseModel):
-    """
-    input ranges determined by data the model trained on:
+# Field names match those used in the model training
+# Aliases are more user-friendly names for the API
+class Customer(BaseModel):
+    tenure: int
+    MonthlyCharges: float = Field(alias="monthly")
+    TechSupport_yes: int = Field(alias="techsupport")
+    one_year_contract: int = Field(alias="1year_contract")
+    two_year_contract: int = Field(alias="2year_contract")
+    PaperlessBilling: int = Field(alias="PaperlessBilling")
 
-    MonthlyCharges range
-    min:18.25 max:118.75
 
-    tenure range
-    min:1 max:72
-    """
-
-    tenure: int = Field(ge=1, le=120)
-    monthly_charges: float = Field(gt=18, le=500)
-    has_tech_support: bool
+class Customer_old(BaseModel):
+    tenure: int
+    MonthlyCharges: float = Field(alias="monthly")
+    TechSupport_yes: int = Field(alias="techsupport")
 
 
 app = FastAPI()
 
 
-@app.get("/health")
-def send_health_status():
-    return {"health_status": "OK"}
+@app.post("/predict")
+def predict(customer: Customer):
+    """Make a churn prediction for a customer."""
+    prediction = new_make_prediction(**customer.model_dump())
+    return {"prediction": prediction}
 
 
-@app.post("/model/predict")
-def predict_churn(prediction_request: PredictionRequest):
-    prediction_result = make_prediction(
-        tenure=prediction_request.tenure,
-        MonthlyCharges=prediction_request.monthly_charges,
-        TechSupport_yes=int(prediction_request.has_tech_support),
+@app.post("/predict_old")
+def predict_old(customer: Customer_old):
+    """Make a churn prediction for a customer."""
+    prediction = old_make_prediction(**customer.model_dump())
+    return {"prediction": prediction}
+
+
+@app.post("/predict_both")
+def predict_both(customer: Customer):
+    """Make churn predictions with both models for a customer."""
+    customer_features = customer.model_dump()
+    old_prediction = old_make_prediction(
+        tenure=customer_features["tenure"],
+        MonthlyCharges=customer_features["MonthlyCharges"],
+        TechSupport_yes=customer_features["TechSupport_yes"],
     )
-    return {"churn_prediction": prediction_result}
+    new_prediction = new_make_prediction(**customer_features)
+    return {
+        "old_prediction": old_prediction,
+        "new_prediction": new_prediction,
+    }
+
+
+@app.get("/schema")
+def predict_schema():
+    """Describe the expected fields for /predict."""
+    return Customer.model_json_schema()
+
+
+@app.get("/health")
+def health_check():
+    try:
+        old_test_prediction = old_make_prediction(
+            tenure=0,
+            MonthlyCharges=0,
+            TechSupport_yes=0,
+        )
+        new_test_prediction = new_make_prediction(
+            tenure=0,
+            MonthlyCharges=0,
+            TechSupport_yes=0,
+            one_year_contract=0,
+            two_year_contract=0,
+            PaperlessBilling=0,
+        )
+
+        return {
+            "status": "healthy",
+            "api": "running",
+            "model": "working",
+            "old_test_prediction": old_test_prediction,
+            "new_test_prediction": new_test_prediction,
+        }
+
+    except (AttributeError, TypeError, ValueError) as e:
+        return {
+            "status": "unhealthy",
+            "api": "running",
+            "model": "error",
+            "error": str(e),
+        }
