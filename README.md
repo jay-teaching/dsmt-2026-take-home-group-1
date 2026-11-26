@@ -34,8 +34,9 @@ The backend runs on port 4547. Interactive docs are under /docs.
 | `POST` | `/model/predict` | Returns the churn probability |
 
 
-## The model
+## The models 
 
+### 3 features model 
 A `scikit-learn` logistic regression using three features:
 
 - `tenure`: months the customer has stayed with the company
@@ -43,6 +44,18 @@ A `scikit-learn` logistic regression using three features:
 - `TechSupport_yes`: whether the customer has tech support
 
 It is trained in `notebooks/telco_marimo.py` and saved, together with its scaler, to `models/telco_logistic_regression.joblib`.
+
+### 6 features model 
+A `scikit-learn` logistic regression using six features:
+
+- `tenure`: months the customer has stayed with the company
+- `MonthlyCharges`: amount charged per month
+- `TechSupport_yes`: whether the customer has tech support
+- `1year_contract` : if it is a 1 year binding contract
+- `2year_contract` : if it is a 2 year biding contract
+- `PaperlessBilling` : if the customer don't receive paper bills 
+
+It is trained in `notebooks/retraining_notebook.py` and saved, together with its scaler, to `models/ext_telco_logistic_regression.joblib`.
 
 ## Development
 
@@ -92,8 +105,8 @@ frontend.py        Streamlit app
 prediction.py      Loads the model and makes predictions
 compose.yaml       Runs backend and frontend together
 docker/            Dockerfiles for backend and frontend
-models/            Trained model
-notebooks/         Model training notebook
+models/            Trained models
+notebooks/         Models training notebooks
 input/             Raw dataset
 tests/             Unit tests
 ```
