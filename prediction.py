@@ -1,6 +1,6 @@
 """
 Minimal Azure Functions predictor for the Telco churn models.
-This module contains two functions, `old_make_prediction` and `new_make_prediction`, which can be used to make predictions using the old and new Telco churn models, respectively. 
+This module contains two functions, `old_make_prediction` and `new_make_prediction`, which can be used to make predictions using the old and new Telco churn models, respectively.
 Each function takes keyword arguments corresponding to the features used in the respective model and returns the predicted probability of churn.
 
 to futher deatils please refer to the dedicated NOTEBOOKS in the `notebooks` directory, which provide a comprehensive overview of the model training and evaluation process.
@@ -8,6 +8,7 @@ to futher deatils please refer to the dedicated NOTEBOOKS in the `notebooks` dir
 
 import joblib
 import pandas as pd
+
 # Edit this list to match the features used in your model
 FEATURE_ORDER = ["tenure", "MonthlyCharges", "TechSupport_yes"]
 
@@ -40,6 +41,7 @@ def old_make_prediction(**kwargs: float) -> float:
     # Output the probability
     print(f"Churn probability: {prob:.4f}")
     return prob
+
 
 NEW_FEATURE_ORDER = [
     "tenure",
@@ -85,4 +87,4 @@ def new_make_prediction(**kwargs: float) -> float:
 
     # Output the probability
     print(f"Churn probability: {prob:.4f}")
-    return prob 
+    return prob

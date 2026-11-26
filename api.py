@@ -10,8 +10,8 @@ To serve the API, run:
 from fastapi import FastAPI
 from pydantic import BaseModel, Field
 
-from prediction import new_make_prediction
-from prediction import old_make_prediction
+from prediction import new_make_prediction, old_make_prediction
+
 
 # Field names match those used in the model training
 # Aliases are more user-friendly names for the API
@@ -23,10 +23,12 @@ class Customer(BaseModel):
     two_year_contract: int = Field(alias="2year_contract")
     PaperlessBilling: int = Field(alias="PaperlessBilling")
 
+
 class Customer_old(BaseModel):
     tenure: int
     MonthlyCharges: float = Field(alias="monthly")
     TechSupport_yes: int = Field(alias="techsupport")
+
 
 app = FastAPI()
 
@@ -37,11 +39,13 @@ def predict(customer: Customer):
     prediction = new_make_prediction(**customer.model_dump())
     return {"prediction": prediction}
 
+
 @app.post("/predict_old")
-def predict(customer: Customer_old):
+def predict_old(customer: Customer_old):
     """Make a churn prediction for a customer."""
     prediction = old_make_prediction(**customer.model_dump())
     return {"prediction": prediction}
+
 
 @app.post("/predict_both")
 def predict_both(customer: Customer):
@@ -58,15 +62,17 @@ def predict_both(customer: Customer):
         "new_prediction": new_prediction,
     }
 
+
 @app.get("/schema")
 def predict_schema():
     """Describe the expected fields for /predict."""
     return Customer.model_json_schema()
 
+
 @app.get("/health")
 def health_check():
     try:
-        old_test_prediction= old_make_prediction(
+        old_test_prediction = old_make_prediction(
             tenure=0,
             MonthlyCharges=0,
             TechSupport_yes=0,
@@ -88,10 +94,10 @@ def health_check():
             "new_test_prediction": new_test_prediction,
         }
 
-    except Exception as e:
+    except (AttributeError, TypeError, ValueError) as e:
         return {
             "status": "unhealthy",
             "api": "running",
             "model": "error",
-            "error": str(e)
+            "error": str(e),
         }

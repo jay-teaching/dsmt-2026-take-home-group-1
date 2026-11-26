@@ -24,11 +24,11 @@ def _(mo):
 
 @app.cell
 def _():
-    import pandas as pd
     import marimo as mo
-    import numpy as np 
+    import numpy as np
+    import pandas as pd
 
-    df = pd.read_csv("input\WA_Fn-UseC_-Telco-Customer-Churn.csv")
+    df = pd.read_csv(r"input\WA_Fn-UseC_-Telco-Customer-Churn.csv")
     print(df.info())
     print(df.head(5))
     return df, mo, np, pd
@@ -78,9 +78,9 @@ def _(mo):
 
 @app.cell
 def _():
-    pot_features = ["Contract","TotalCharges","PaperlessBilling","PaymentMethod"]
-    old_features = ["tenure","TechSupport","MonthlyCharges"]
-    pot_and_old_features = pot_features + old_features 
+    pot_features = ["Contract", "TotalCharges", "PaperlessBilling", "PaymentMethod"]
+    old_features = ["tenure", "TechSupport", "MonthlyCharges"]
+    pot_and_old_features = pot_features + old_features
     print(pot_and_old_features)
     return (pot_and_old_features,)
 
@@ -104,56 +104,69 @@ def _(df, np, pd):
 
     df_clean = df.copy()
 
-    #Convert TotalCharges to numerical values
-    df_clean["TotalCharges"] = pd.to_numeric(df_clean["TotalCharges"],errors="coerce")
+    # Convert TotalCharges to numerical values
+    df_clean["TotalCharges"] = pd.to_numeric(df_clean["TotalCharges"], errors="coerce")
 
-    #Remove missing values
+    # Remove missing values
     df_clean = df_clean.dropna(subset=["TotalCharges"]).copy()
 
-    #Create dummy variables for Contract
-    df_clean = pd.get_dummies(df_clean,columns=["Contract"],drop_first=True,dtype=int).rename(columns={"Contract_One year":"1year_contract","Contract_Two year": "2year_contract"})
+    # Create dummy variables for Contract
+    df_clean = pd.get_dummies(
+        df_clean, columns=["Contract"], drop_first=True, dtype=int
+    ).rename(
+        columns={
+            "Contract_One year": "1year_contract",
+            "Contract_Two year": "2year_contract",
+        }
+    )
 
-    #Encode PaperlessBilling
+    # Encode PaperlessBilling
     df_clean["is_paperless_billing"] = 0
-    df_clean.loc[df_clean["PaperlessBilling"] == "Yes","is_paperless_billing"] = 1
+    df_clean.loc[df_clean["PaperlessBilling"] == "Yes", "is_paperless_billing"] = 1
 
-    #Encode TechSupport
+    # Encode TechSupport
     df_clean["TechSupport_dummy"] = 0
-    df_clean.loc[df_clean["TechSupport"] == "Yes","TechSupport_dummy"] = 1
+    df_clean.loc[df_clean["TechSupport"] == "Yes", "TechSupport_dummy"] = 1
 
-    #Create dummy variables for PaymentMethod
-    payment_dummies = pd.get_dummies(df_clean["PaymentMethod"],drop_first=True,dtype=int)
-    payment_dummies.columns = ["payment_credit","payment_electronic","payment_mailed"]
+    # Create dummy variables for PaymentMethod
+    payment_dummies = pd.get_dummies(
+        df_clean["PaymentMethod"], drop_first=True, dtype=int
+    )
+    payment_dummies.columns = ["payment_credit", "payment_electronic", "payment_mailed"]
     df_clean = pd.concat([df_clean, payment_dummies], axis=1)
 
-    #Create historical average monthly charges
-    df_clean["hist_MonthlyCharges"] = (df_clean["TotalCharges"] / df_clean["tenure"].replace(0, np.nan))
+    # Create historical average monthly charges
+    df_clean["hist_MonthlyCharges"] = df_clean["TotalCharges"] / df_clean[
+        "tenure"
+    ].replace(0, np.nan)
 
-    #Encode Churn
+    # Encode Churn
     df_clean["Churn_dummy"] = 0
-    df_clean.loc[df_clean["Churn"] == "Yes","Churn_dummy"] = 1
+    df_clean.loc[df_clean["Churn"] == "Yes", "Churn_dummy"] = 1
 
+    # Create final dataset for Logistic Regression
+    df_final = df_clean[
+        [
+            "tenure",
+            "TechSupport_dummy",
+            "MonthlyCharges",
+            "1year_contract",
+            "2year_contract",
+            "hist_MonthlyCharges",
+            "is_paperless_billing",
+            "payment_credit",
+            "payment_electronic",
+            "payment_mailed",
+            "Churn_dummy",
+        ]
+    ].copy()
 
-
-    #Create final dataset for Logistic Regression
-    df_final = df_clean[[
-        "tenure",
-        "TechSupport_dummy",
-        "MonthlyCharges",
-        "1year_contract",
-        "2year_contract",
-        "hist_MonthlyCharges",
-        "is_paperless_billing",
-        "payment_credit",
-        "payment_electronic",
-        "payment_mailed",
-        "Churn_dummy", 
-    ]].copy()
-
-    df_final = df_final.rename(columns={
-        "is_paperless_billing": "PaperlessBilling",
-        "TechSupport_dummy": "TechSupport_yes"
-    })
+    df_final = df_final.rename(
+        columns={
+            "is_paperless_billing": "PaperlessBilling",
+            "TechSupport_dummy": "TechSupport_yes",
+        }
+    )
 
     print(df_final.head(20))
     return (df_final,)
@@ -172,7 +185,6 @@ def _(df_final):
     import matplotlib.pyplot as plt
     import seaborn as sns
 
-
     # Compute correlation matrix
     corr_matrix = df_final.corr()
 
@@ -180,12 +192,7 @@ def _(df_final):
     plt.figure(figsize=(10, 7))
 
     sns.heatmap(
-        corr_matrix,
-        annot=True,
-        cmap="coolwarm",
-        fmt=".2f",
-        center=0,
-        linewidths=0.5
+        corr_matrix, annot=True, cmap="coolwarm", fmt=".2f", center=0, linewidths=0.5
     )
 
     plt.title("Correlation Matrix - Telco Churn")
@@ -235,31 +242,40 @@ def _(mo):
 @app.cell
 def _(df_final):
 
-    import joblib
     from pathlib import Path
 
-    from sklearn.pipeline import Pipeline
+    import joblib
     from sklearn.linear_model import LogisticRegression
+    from sklearn.metrics import (accuracy_score, f1_score, precision_score,
+                                 recall_score, roc_auc_score)
+    from sklearn.pipeline import Pipeline
     from sklearn.preprocessing import StandardScaler
-    from sklearn.metrics import accuracy_score,precision_score,recall_score,f1_score,roc_auc_score
 
-    # Define features to add in the new  model 
-    new_features = ["tenure","MonthlyCharges","TechSupport_yes","1year_contract","2year_contract","PaperlessBilling"]
+    # Define features to add in the new  model
+    new_features = [
+        "tenure",
+        "MonthlyCharges",
+        "TechSupport_yes",
+        "1year_contract",
+        "2year_contract",
+        "PaperlessBilling",
+    ]
 
     X_train_new = df_final[new_features]
     y_train = df_final["Churn_dummy"]
 
-
-    #Create model
-    new_model = Pipeline([
-        ("scaler", StandardScaler()),
-        ("model", LogisticRegression(solver="newton-cholesky"))
-    ])
+    # Create model
+    new_model = Pipeline(
+        [
+            ("scaler", StandardScaler()),
+            ("model", LogisticRegression(solver="newton-cholesky")),
+        ]
+    )
 
     # Train the pipeline
     new_model.fit(X_train_new, y_train)
 
-    #Train NEw model 
+    # Train NEw model
     y_pred_new = new_model.predict(X_train_new)
     y_proba_new = new_model.predict_proba(X_train_new)[:, 1]
 
@@ -302,45 +318,51 @@ def _(
     y_proba_new,
     y_train,
 ):
-    #Import old model and scaler
-    telco_logistic_regression = joblib.load(Path("models") / "telco_logistic_regression.joblib")
+    # Import old model and scaler
+    telco_logistic_regression = joblib.load(
+        Path("models") / "telco_logistic_regression.joblib"
+    )
 
     old_model = telco_logistic_regression["model"]
     old_scaler = telco_logistic_regression["scaler"]
 
-    #Prepare data
-    X_train_old = old_scaler.transform(df_final[["tenure","MonthlyCharges","TechSupport_yes"]])
+    # Prepare data
+    X_train_old = old_scaler.transform(
+        df_final[["tenure", "MonthlyCharges", "TechSupport_yes"]]
+    )
 
-    #Predict with old model
+    # Predict with old model
     y_pred_old = old_model.predict(X_train_old)
     y_proba_old = old_model.predict_proba(X_train_old)[:, 1]
 
-    #compares model performances 
+    # compares model performances
     models = {
         "New Model": (y_pred_new, y_proba_new),
-        "Old Model": (y_pred_old, y_proba_old)
+        "Old Model": (y_pred_old, y_proba_old),
     }
 
     results = []
 
     for name, (y_pred, y_proba) in models.items():
-        results.append({
-            "Model": name,
-            "Accuracy": accuracy_score(y_train, y_pred),
-            "Precision": precision_score(y_train, y_pred),
-            "Recall": recall_score(y_train, y_pred),
-            "F1-score": f1_score(y_train, y_pred),
-            "ROC-AUC": roc_auc_score(y_train, y_proba)
-        })
+        results.append(
+            {
+                "Model": name,
+                "Accuracy": accuracy_score(y_train, y_pred),
+                "Precision": precision_score(y_train, y_pred),
+                "Recall": recall_score(y_train, y_pred),
+                "F1-score": f1_score(y_train, y_pred),
+                "ROC-AUC": roc_auc_score(y_train, y_proba),
+            }
+        )
 
     results_df = pd.DataFrame(results)
 
     print(results_df.round(3))
-    #0.793
-    #0.639
-    #0.511
-    #0.568
-    #0.833
+    # 0.793
+    # 0.639
+    # 0.511
+    # 0.568
+    # 0.833
     return
 
 
@@ -366,7 +388,7 @@ def _(mo):
 def _(Path, joblib, new_model):
     Path("models").mkdir(exist_ok=True)
 
-    joblib.dump(new_model,Path("models") / "ext_telco_logistic_regression.joblib")
+    joblib.dump(new_model, Path("models") / "ext_telco_logistic_regression.joblib")
 
     print("Pipeline successfully exported!")
     return
