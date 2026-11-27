@@ -12,7 +12,7 @@ def make_payload(**overrides):
         "tenure": 12,
         "monthly_charges": 70.5,
         "has_tech_support": False,
-        "contract": "month-to-month",
+        "contract": CONTRACTS[0],
         "paperless_billing": True,
     }
     return build_payload(**(values | overrides))
@@ -26,7 +26,7 @@ def test_payload_is_accepted_by_api_schema(contract):
 
 @pytest.mark.parametrize(
     ("contract", "one_year", "two_year"),
-    [("month-to-month", 0, 0), ("one year", 1, 0), ("two year", 0, 1)],
+    [(CONTRACTS[0], 0, 0), (CONTRACTS[1], 1, 0), (CONTRACTS[2], 0, 1)],
 )
 def test_contract_is_one_hot_encoded(contract, one_year, two_year):
     """Contract maps to at most one dummy, month-to-month being the baseline."""
@@ -49,4 +49,4 @@ def test_booleans_become_binary_ints(flag):
 def test_unknown_contract_is_rejected():
     """A contract outside the known choices fails loudly instead of defaulting."""
     with pytest.raises(ValueError, match="Unknown contract"):
-        make_payload(contract="three year")
+        make_payload(contract="not a contract")

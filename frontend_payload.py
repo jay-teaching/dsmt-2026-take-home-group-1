@@ -30,7 +30,7 @@ def build_payload(
         "tenure": tenure,
         "monthly": monthly_charges,
         "techsupport": int(has_tech_support),
-        "1year_contract": int(contract == "one year"),
-        "2year_contract": int(contract == "two year"),
+        "1year_contract": int(contract == CONTRACTS[1]),
+        "2year_contract": int(contract == CONTRACTS[2]),
         "PaperlessBilling": int(paperless_billing),
     }
