@@ -31,3 +31,14 @@ def test_saved_reference_matches_frontend_inputs():
         percentiles = reference["percentiles"][name]
         assert len(percentiles) == 101
         assert percentiles == sorted(percentiles)
+
+
+def test_saved_histograms_cover_every_customer():
+    """Each histogram has one more edge than bars and counts every customer once."""
+    reference = load_reference()
+
+    for name in ("tenure", "monthly_charges"):
+        histogram = reference["histograms"][name]
+        assert len(histogram["edges"]) == len(histogram["counts"]) + 1
+        assert histogram["edges"] == sorted(histogram["edges"])
+        assert sum(histogram["counts"]) == reference["rows"]
