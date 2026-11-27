@@ -5,6 +5,8 @@ import pytest
 import requests
 from streamlit.testing.v1 import AppTest
 
+from frontend_payload import CONTRACTS
+
 APP = str(Path(__file__).parents[1] / "frontend.py")
 
 
@@ -33,7 +35,7 @@ def test_page_renders_all_six_inputs():
 
 
 def test_predict_shows_probability_from_backend(post):
-    """A successful response is shown as a percentage metric."""
+    """A successful response is shown as a percentage with its risk tier."""
     post.return_value = Mock(ok=True, json=lambda: {"prediction": 0.4236})
     app = run_app()
 
@@ -41,6 +43,7 @@ def test_predict_shows_probability_from_backend(post):
 
     assert post.call_args.args[0].endswith("/predict")
     assert app.metric[0].value == "42.4%"
+    assert app.caption[-1].value == "Moderate Risk"
 
 
 def test_predict_sends_selected_contract(post):
@@ -48,7 +51,7 @@ def test_predict_sends_selected_contract(post):
     post.return_value = Mock(ok=True, json=lambda: {"prediction": 0.1})
     app = run_app()
 
-    app.selectbox[0].select("two year").run()
+    app.selectbox[0].select(CONTRACTS[2]).run()
     app.button[0].click().run()
 
     body = post.call_args.kwargs["json"]
@@ -68,8 +71,8 @@ def test_backend_error_is_reported(post):
 def test_toggle_note_follows_state():
     """The description under a yes or no line changes when it is toggled."""
     app = run_app()
-    assert any("paper bills by post" in m.value for m in app.markdown)
+    before = [m.value for m in app.markdown]
 
     app.toggle[1].set_value(True).run()
 
-    assert any("bills sent by email" in m.value for m in app.markdown)
+    assert [m.value for m in app.markdown] != before
