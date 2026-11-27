@@ -18,6 +18,14 @@ def post(monkeypatch):
     return mock
 
 
+@pytest.fixture(autouse=True)
+def health(monkeypatch):
+    """Replace requests.get so the health check reports a running backend."""
+    mock = Mock(return_value=Mock(ok=True))
+    monkeypatch.setattr(requests, "get", mock)
+    return mock
+
+
 def run_app():
     """Load and run the page once, failing on any uncaught exception."""
     app = AppTest.from_file(APP).run()
@@ -76,3 +84,22 @@ def test_toggle_note_follows_state():
     app.toggle[1].set_value(True).run()
 
     assert [m.value for m in app.markdown] != before
+
+
+def test_badge_shows_backend_status(health):
+    """The badge says online when /health answers and starting when it fails."""
+    assert "Model online" in run_app().markdown[0].value
+
+    health.side_effect = requests.ConnectionError
+    assert "Model starting" in run_app().markdown[0].value
+
+
+def test_unreachable_backend_shows_friendly_warning(post):
+    """A cold or missing backend gives a retry hint instead of a traceback."""
+    post.side_effect = requests.ConnectionError
+    app = run_app()
+
+    app.button[0].click().run()
+
+    assert not app.exception
+    assert "still starting" in app.warning[0].value
