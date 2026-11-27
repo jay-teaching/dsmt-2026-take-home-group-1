@@ -116,14 +116,24 @@ It is trained in `notebooks/retraining_notebook.py` and saved, together with its
 
 ## Development
 
-### Pre-commit hook
+### Pre-commit hooks
 
-Enable the hook that runs ruff and ty before each commit (makes your life easier):
+The [pre-commit](https://pre-commit.com) framework runs the same checks as CI before every commit, from the terminal and from VS Code alike. Install once per clone:
 
 ```bash
-git config core.hooksPath .githooks
+git config --unset core.hooksPath   # only if you enabled the older .githooks hook
+uv run pre-commit install
 ```
-This hooks works only when you commit from the terminal (just the simple `git commit -m "message"`)
+
+On `git commit` it runs `ruff check --fix`, `ruff format` and `ty check` on the code, then checks that the message follows [Conventional Commits](https://www.conventionalcommits.org), for example `feat(frontend): add contract input`. Messages like `feat : creates api` or `updated readme` are rejected
+
+Run every hook on the whole repo without committing:
+
+```bash
+uv run pre-commit run --all-files
+```
+
+The hooks live in `.pre-commit-config.yaml`. The older bash hook in `.githooks/` still works with `git config core.hooksPath .githooks`, but the two cannot be active at the same time
 
 Install dependencies with [uv](https://docs.astral.sh/uv/):
 
@@ -192,3 +202,4 @@ From first commit to now, by concept rather than by commit. See `git log` for th
 - **shared lock file** (Ruby): `uv.lock` is no longer listed in `.gitignore`, so every teammate and every Docker build installs the same pinned versions with `uv sync`
 - **frontend payload** (Ruby): form values (tenure, charges, tech support, contract choice, paperless billing) are mapped to the six-feature `/predict` body in a pure function, tested against the backend schema itself so frontend and API cannot drift apart
 - **working frontend** (Ruby): the Streamlit page asks for all six inputs and calls `POST /predict`, replacing a call to an endpoint that did not exist, and the frontend image now ships the payload module
+- **pre-commit framework** (Ruby): ruff, ruff format and ty run through `pre-commit` on every commit, and commit messages are checked against Conventional Commits
