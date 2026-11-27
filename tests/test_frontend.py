@@ -1,3 +1,4 @@
+import json
 from pathlib import Path
 from unittest.mock import Mock
 
@@ -7,7 +8,9 @@ from streamlit.testing.v1 import AppTest
 
 from frontend_payload import CONTRACTS
 
-APP = str(Path(__file__).parents[1] / "frontend.py")
+ROOT = Path(__file__).parents[1]
+APP = str(ROOT / "frontend.py")
+MODEL_CARD = ROOT / "models" / "model_card.json"
 
 
 @pytest.fixture
@@ -127,6 +130,22 @@ def test_unusual_tenure_triggers_warning():
     assert "Tenure of 110 months is unusual" in app.warning[0].value
 
 
+def test_distribution_bubbles_mark_entered_values():
+    """Each bubble holds a histogram with a line at the value typed above."""
+    app = run_app()
+
+    app.number_input[0].set_value(30).run()
+    app.number_input[1].set_value(55.5).run()
+
+    labels = [p.proto.popover.label for p in app.get("popover")]
+    assert labels == ["Tenure distribution", "Payment distribution"]
+    marked = [
+        json.loads(c.proto.spec)["layer"][1]["data"]["values"][0]["value"]
+        for c in app.get("vega_lite_chart")
+    ]
+    assert marked == [30, 55.5]
+
+
 def test_sidebar_thresholds_change_the_tier(post):
     """Moving the cuts in the sidebar reclassifies the same prediction."""
     post.return_value = Mock(
@@ -158,5 +177,7 @@ def test_sidebar_shows_model_card():
     """The sidebar states when the model was trained and on how much data."""
     model = run_app().sidebar.caption[-1].value
 
-    assert "trained on 2026-11-26" in model
-    assert "7,043 customers" in model
+    card = json.loads(MODEL_CARD.read_text())
+
+    assert f"trained on {card['trained_on']}" in model
+    assert f"{card['training_rows']:,} customers" in model
