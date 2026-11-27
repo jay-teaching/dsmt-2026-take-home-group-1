@@ -1,0 +1,27 @@
+default_install_hook_types: [pre-commit, commit-msg]
+
+repos:
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.17.6
+    hooks:
+      - id: ruff-check
+        name: "lint (fix: uvx ruff check --fix)"
+      - id: ruff-format
+        name: "format (fix: uvx ruff format)"
+        args: [--check, --diff]
+
+  - repo: local
+    hooks:
+      - id: ty
+        name: "types (fix by hand, details: uvx ty check)"
+        entry: uvx ty check
+        language: system
+        types: [python]
+        pass_filenames: false
+
+  - repo: https://github.com/compilerla/conventional-pre-commit
+    rev: v4.5.0
+    hooks:
+      - id: conventional-pre-commit
+        name: "commit message (format: type(scope): description)"
+        stages: [commit-msg]
