@@ -394,12 +394,26 @@ def _(mo):
 
 
 @app.cell
-def _(MODELS_DIR, joblib, new_model):
+def _(MODELS_DIR, joblib, new_model, y_train):
+    import json
+    from datetime import date
+
     MODELS_DIR.mkdir(exist_ok=True)
 
     joblib.dump(new_model, MODELS_DIR / "ext_telco_logistic_regression.joblib")
 
-    print("Pipeline successfully exported!")
+    # The model card is rewritten on every export so the frontend always shows
+    # when the model was trained and on how much data
+    model_card = {
+        "model": "Logistic regression, six features",
+        "trained_on": date.today().isoformat(),
+        "training_rows": len(y_train),
+        "features": list(new_model.feature_names_in_),
+        "dataset": "IBM Telco Customer Churn sample",
+    }
+    (MODELS_DIR / "model_card.json").write_text(json.dumps(model_card, indent=2) + "\n")
+
+    print("Pipeline and model card successfully exported!")
     return
 
 

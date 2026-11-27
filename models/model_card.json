@@ -1,6 +1,14 @@
 {
   "model": "Logistic regression, six features",
-  "trained_on": "2026-11-26",
-  "training_rows": 7043,
+  "trained_on": "2026-11-27",
+  "training_rows": 7032,
+  "features": [
+    "tenure",
+    "MonthlyCharges",
+    "TechSupport_yes",
+    "1year_contract",
+    "2year_contract",
+    "PaperlessBilling"
+  ],
   "dataset": "IBM Telco Customer Churn sample"
 }
