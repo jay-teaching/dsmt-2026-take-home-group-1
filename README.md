@@ -16,7 +16,7 @@ Then open the streamlit frontend in your browser:
 **https://(codespace-name-with-suffix)-4548.app.github.dev** if you are in a codespace <br/>
 *You can find the url under "Ports" (right next to the "Terminal" tab)*
 
-The page reads like a telco account statement: the five account details (months with us, monthly plan, contract, tech support add-on, paperless billing) are bill line items, and `check signal` shows the churn probability returned by `POST /predict`
+The page reads like a telco account statement: the five account details (months with us, monthly plan, contract, tech support add-on, paperless billing) are bill line items, and Predict calls `POST /predict_both` to show the six-feature model's churn probability, with the old three-feature model's estimate underneath for comparison
 
 Stop it with:
 
@@ -217,3 +217,4 @@ From first commit to now, by concept rather than by commit. See `git log` for th
 - **live toggles** (Ruby): tech support and paperless billing are toggles whose description follows their state, for example `paper bills by post` turns into `bills sent by email`
 - **risk score and tier** (Ruby): the prediction shows as a churn risk score above a 0 to 100 progress bar in the accent colour, with a Low, Moderate or High Risk tier underneath (below 40%, 40 to 60%, from 60%), the tier thresholds kept in a tested module
 - **backend status** (Ruby): a badge shows whether the model API is online, and a backend that is still starting gives a friendly retry hint instead of a crash
+- **model comparison** (Ruby): below the risk tier, a line shows what the previous three-feature model estimated for the same customer, using `/predict_both`
