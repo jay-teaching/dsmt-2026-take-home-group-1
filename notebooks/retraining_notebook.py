@@ -24,14 +24,22 @@ def _(mo):
 
 @app.cell
 def _():
+    from pathlib import Path
+
     import marimo as mo
     import numpy as np
     import pandas as pd
 
-    df = pd.read_csv(r"input\WA_Fn-UseC_-Telco-Customer-Churn.csv")
+    # Resolve paths from the notebook location so the notebook runs on any OS
+    # and from any working directory
+    ROOT = Path(__file__).resolve().parents[1]
+    DATA_PATH = ROOT / "input" / "WA_Fn-UseC_-Telco-Customer-Churn.csv"
+    MODELS_DIR = ROOT / "models"
+
+    df = pd.read_csv(DATA_PATH)
     print(df.info())
     print(df.head(5))
-    return df, mo, np, pd
+    return MODELS_DIR, df, mo, np, pd
 
 
 @app.cell(hide_code=True)
@@ -241,9 +249,6 @@ def _(mo):
 
 @app.cell
 def _(df_final):
-
-    from pathlib import Path
-
     import joblib
     from sklearn.linear_model import LogisticRegression
     from sklearn.metrics import (
@@ -286,7 +291,6 @@ def _(df_final):
 
     print(y_proba_new)
     return (
-        Path,
         accuracy_score,
         f1_score,
         joblib,
@@ -310,7 +314,7 @@ def _(mo):
 
 @app.cell
 def _(
-    Path,
+    MODELS_DIR,
     accuracy_score,
     df_final,
     f1_score,
@@ -325,7 +329,7 @@ def _(
 ):
     # Import old model and scaler
     telco_logistic_regression = joblib.load(
-        Path("models") / "telco_logistic_regression.joblib"
+        MODELS_DIR / "telco_logistic_regression.joblib"
     )
 
     old_model = telco_logistic_regression["model"]
@@ -390,10 +394,10 @@ def _(mo):
 
 
 @app.cell
-def _(Path, joblib, new_model):
-    Path("models").mkdir(exist_ok=True)
+def _(MODELS_DIR, joblib, new_model):
+    MODELS_DIR.mkdir(exist_ok=True)
 
-    joblib.dump(new_model, Path("models") / "ext_telco_logistic_regression.joblib")
+    joblib.dump(new_model, MODELS_DIR / "ext_telco_logistic_regression.joblib")
 
     print("Pipeline successfully exported!")
     return
