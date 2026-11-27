@@ -16,6 +16,8 @@ Then open the streamlit frontend in your browser:
 **https://(codespace-name-with-suffix)-4548.app.github.dev** if you are in a codespace <br/>
 *You can find the url under "Ports" (right next to the "Terminal" tab)*
 
+The form asks for the six inputs of the new model (tenure, monthly charges, tech support, contract, paperless billing) and shows the churn probability returned by `POST /predict`
+
 Stop it with:
 
 ```bash
@@ -189,3 +191,4 @@ From first commit to now, by concept rather than by commit. See `git log` for th
 - **test setup** (Ruby): `uv run pytest` works out of the box
 - **shared lock file** (Ruby): `uv.lock` is no longer listed in `.gitignore`, so every teammate and every Docker build installs the same pinned versions with `uv sync`
 - **frontend payload** (Ruby): form values (tenure, charges, tech support, contract choice, paperless billing) are mapped to the six-feature `/predict` body in a pure function, tested against the backend schema itself so frontend and API cannot drift apart
+- **working frontend** (Ruby): the Streamlit page asks for all six inputs and calls `POST /predict`, replacing a call to an endpoint that did not exist, and the frontend image now ships the payload module
