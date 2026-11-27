@@ -141,9 +141,13 @@ The frontend reads the backend address from the `BACKEND_URL` environment variab
 Other commands:
 
 ```bash
-uv run marimo edit notebooks/telco_marimo.py   # open the training notebook
-uv run pytest                                   # run tests
+uv run marimo edit notebooks/telco_marimo.py         # open the three-feature training notebook
+uv run marimo edit notebooks/retraining_notebook.py  # open the six-feature training notebook
+uv run notebooks/retraining_notebook.py              # retrain headless and re-export the model
+uv run pytest                                        # run tests
 ```
+
+The retraining notebook resolves `input/` and `models/` from its own location, so it runs on macOS, Linux and Windows and from any working directory
 
 ## CI
 
