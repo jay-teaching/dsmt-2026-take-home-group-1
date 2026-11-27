@@ -1,0 +1,65 @@
+from pathlib import Path
+from unittest.mock import Mock
+
+import pytest
+import requests
+from streamlit.testing.v1 import AppTest
+
+APP = str(Path(__file__).parents[1] / "frontend.py")
+
+
+@pytest.fixture
+def post(monkeypatch):
+    """Replace requests.post so the page never reaches a real backend."""
+    mock = Mock()
+    monkeypatch.setattr(requests, "post", mock)
+    return mock
+
+
+def run_app():
+    """Load and run the page once, failing on any uncaught exception."""
+    app = AppTest.from_file(APP).run()
+    assert not app.exception
+    return app
+
+
+def test_page_renders_all_six_inputs():
+    """The form exposes every feature of the six-feature model."""
+    app = run_app()
+
+    assert len(app.number_input) == 2
+    assert len(app.checkbox) == 2
+    assert len(app.selectbox) == 1
+
+
+def test_predict_shows_probability_from_backend(post):
+    """A successful response is shown as a percentage metric."""
+    post.return_value = Mock(ok=True, json=lambda: {"prediction": 0.4236})
+    app = run_app()
+
+    app.button[0].click().run()
+
+    assert post.call_args.args[0].endswith("/predict")
+    assert app.metric[0].value == "42.4%"
+
+
+def test_predict_sends_selected_contract(post):
+    """The chosen contract reaches the request body as its one-hot dummy."""
+    post.return_value = Mock(ok=True, json=lambda: {"prediction": 0.1})
+    app = run_app()
+
+    app.selectbox[0].select("two year").run()
+    app.button[0].click().run()
+
+    body = post.call_args.kwargs["json"]
+    assert (body["1year_contract"], body["2year_contract"]) == (0, 1)
+
+
+def test_backend_error_is_reported(post):
+    """A failed response is surfaced to the user instead of crashing."""
+    post.return_value = Mock(ok=False, status_code=422, text="bad input")
+    app = run_app()
+
+    app.button[0].click().run()
+
+    assert "422" in app.error[0].value
