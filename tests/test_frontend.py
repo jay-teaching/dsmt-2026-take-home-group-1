@@ -108,3 +108,20 @@ def test_unreachable_backend_shows_friendly_warning(post):
 
     assert not app.exception
     assert "still starting" in app.warning[0].value
+
+
+def test_inputs_are_placed_against_history():
+    """A caption ranks the numeric inputs against historic customers."""
+    app = run_app()
+
+    assert any("historic customers" in c.value for c in app.caption)
+    assert not app.warning
+
+
+def test_unusual_tenure_triggers_warning():
+    """A value outside the historic middle 98% is flagged before predicting."""
+    app = run_app()
+
+    app.number_input[0].set_value(110).run()
+
+    assert "Tenure of 110 months is unusual" in app.warning[0].value
