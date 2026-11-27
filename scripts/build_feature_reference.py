@@ -9,6 +9,7 @@ customer sits and to flag unusual values. Rerun after the dataset changes:
 import json
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -19,14 +20,29 @@ OUT_PATH = ROOT / "models" / "feature_reference.json"
 FEATURES = {"tenure": "tenure", "monthly_charges": "MonthlyCharges"}
 
 
+HISTOGRAM_BINS = 24
+
+
+def histogram(values: pd.Series) -> dict:
+    """Bin edges and customer counts for one feature."""
+    counts, edges = np.histogram(values, bins=HISTOGRAM_BINS)
+    return {
+        "edges": [round(float(e), 2) for e in edges],
+        "counts": [int(c) for c in counts],
+    }
+
+
 def build_reference(df: pd.DataFrame) -> dict:
-    """Percentiles 0 to 100 of each numeric feature, plus the row count."""
+    """Row count, percentiles 0 to 100 and a histogram of each numeric feature."""
     levels = [i / 100 for i in range(101)]
     return {
         "rows": len(df),
         "percentiles": {
             name: [round(float(q), 2) for q in df[column].quantile(levels)]
             for name, column in FEATURES.items()
+        },
+        "histograms": {
+            name: histogram(df[column]) for name, column in FEATURES.items()
         },
     }
 
