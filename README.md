@@ -26,6 +26,10 @@ docker compose down
 
 The backend can take a few seconds to start, so clicking Predict straight away may fail. Wait a moment and try again.
 
+## Design
+
+The frontend reads like a printed report rather than a dashboard: warm paper background, near-black ink and a single oxblood accent, Newsreader for prose and IBM Plex Mono for numbers, square corners and lowercase copy. The theme lives in `.streamlit/config.toml`, so it applies locally and in Docker alike
+
 ## API
 
 The backend runs on port 4547. Interactive docs are under /docs.
@@ -207,3 +211,4 @@ From first commit to now, by concept rather than by commit. See `git log` for th
 - **pre-commit framework** (Ruby): ruff, ruff format and ty run through `pre-commit` on every commit, and commit messages are checked against Conventional Commits
 - **single hook system** (Ruby): the earlier bash hook in `.githooks/` is removed and the dev container installs the pre-commit hooks instead
 - **frontend smoke test** (Ruby): `AppTest` runs the Streamlit page headless, checking the six inputs render, a prediction is shown, the chosen contract reaches the request and backend errors are reported
+- **paper theme** (Ruby): Streamlit theme with paper, ink and oxblood colours, serif and mono fonts and a minimal toolbar, shipped in the frontend image
