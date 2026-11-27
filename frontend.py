@@ -3,6 +3,7 @@ import os
 from datetime import datetime
 from pathlib import Path
 
+import altair as alt
 import requests
 import streamlit as st
 
@@ -118,6 +119,42 @@ st.caption(
     f"than {percentile_rank(tenure, history['tenure'])}% and monthly payment "
     f"higher than {percentile_rank(monthly_charges, history['monthly_charges'])}%."
 )
+
+
+def distribution_chart(histogram: dict, value: float, unit: str) -> alt.LayerChart:
+    """Historic customers as a histogram, with a line at the entered value."""
+    edges, counts = histogram["edges"], histogram["counts"]
+    bars = [
+        {"start": start, "end": end, "customers": count}
+        for start, end, count in zip(edges, edges[1:], counts, strict=False)
+    ]
+    histogram_layer = alt.Chart(
+        alt.Data(values=bars), mark=alt.MarkDef(type="bar", color="#cfc6b4")
+    ).encode(
+        x=alt.X("start:Q", title=unit),
+        x2="end:Q",
+        y=alt.Y("customers:Q", title="customers"),
+        y2=alt.datum(0),
+    )
+    selected_layer = alt.Chart(
+        alt.Data(values=[{"value": value}]),
+        mark=alt.MarkDef(type="rule", color="#7a2230", strokeWidth=2),
+    ).encode(x="value:Q")
+    return alt.LayerChart(layer=[histogram_layer, selected_layer], height=200)
+
+
+tenure_bubble, payment_bubble = st.columns(2)
+with tenure_bubble.popover("Tenure distribution", icon=":material/bar_chart:"):
+    st.altair_chart(
+        distribution_chart(reference["histograms"]["tenure"], tenure, "months")
+    )
+with payment_bubble.popover("Payment distribution", icon=":material/bar_chart:"):
+    st.altair_chart(
+        distribution_chart(
+            reference["histograms"]["monthly_charges"], monthly_charges, "$ per month"
+        )
+    )
+
 for name, value, unit, key in (
     ("Tenure", tenure, "months", "tenure"),
     ("Monthly payment", monthly_charges, "$", "monthly_charges"),
