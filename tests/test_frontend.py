@@ -28,7 +28,7 @@ def test_page_renders_all_six_inputs():
     app = run_app()
 
     assert len(app.number_input) == 2
-    assert len(app.checkbox) == 2
+    assert len(app.toggle) == 2
     assert len(app.selectbox) == 1
 
 
@@ -63,3 +63,13 @@ def test_backend_error_is_reported(post):
     app.button[0].click().run()
 
     assert "422" in app.error[0].value
+
+
+def test_toggle_note_follows_state():
+    """The description under a yes or no line changes when it is toggled."""
+    app = run_app()
+    assert any("paper bills by post" in m.value for m in app.markdown)
+
+    app.toggle[1].set_value(True).run()
+
+    assert any("bills sent by email" in m.value for m in app.markdown)
