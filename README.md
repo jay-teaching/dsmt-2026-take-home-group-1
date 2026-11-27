@@ -32,7 +32,11 @@ The frontend reads like a printed report rather than a dashboard: warm paper bac
 
 ### Settings sidebar
 
-The sidebar holds a slider for the Moderate Risk range (40% to 60% by default, below is Low Risk and above is High Risk), its track coloured yellow, orange and red by tier, the predictions made this session with a CSV download, and a short model card read from `models/model_card.json`. There is no database: predictions live only in the browser session until downloaded, and the dataset is the static IBM sample. Update `trained_on` in the model card whenever the model is retrained
+The sidebar holds a slider for the Moderate Risk range (40% to 60% by default, below is Low Risk and above is High Risk), its track coloured yellow, orange and red by tier, the predictions made this session with a CSV download, and a short model card read from `models/model_card.json`. There is no database: predictions live only in the browser session until downloaded, and the dataset is the static IBM sample. The model card is written by the retraining notebook every time it exports the model, so the training date, row count and feature list always match the model in use
+
+### Distribution bubbles
+
+Below the inputs, two small popovers show a histogram of tenure and of monthly payment across the historic customers, with an oxblood line at the value currently entered. The bins are saved in `models/feature_reference.json` next to the percentiles
 
 ## API
 
@@ -163,9 +167,9 @@ Other commands:
 ```bash
 uv run marimo edit notebooks/telco_marimo.py         # open the three-feature training notebook
 uv run marimo edit notebooks/retraining_notebook.py  # open the six-feature training notebook
-uv run notebooks/retraining_notebook.py              # retrain headless and re-export the model
+uv run notebooks/retraining_notebook.py              # retrain headless, re-export the model and its model card
 uv run pytest                                        # run tests
-uv run scripts/build_feature_reference.py           # refresh the historic percentiles the frontend compares against
+uv run scripts/build_feature_reference.py           # refresh the historic percentiles and histograms the frontend shows
 ```
 
 The retraining notebook resolves `input/` and `models/` from its own location, so it runs on macOS, Linux and Windows and from any working directory
@@ -193,7 +197,7 @@ frontend_risk.py       Assigns a Low, Moderate or High Risk tier to a churn prob
 prediction.py          Loads the model and makes predictions
 compose.yaml           Runs backend and frontend together
 docker/                Dockerfiles for backend and frontend
-models/                Trained models, model card and historic feature percentiles
+models/                Trained models, model card and historic feature percentiles and histograms
 notebooks/             Models training notebooks
 scripts/               One-off data scripts
 input/                 Raw dataset
@@ -228,3 +232,5 @@ From first commit to now, by concept rather than by commit. See `git log` for th
 - **model comparison** (Ruby): below the risk tier, a line shows what the previous three-feature model estimated for the same customer, using `/predict_both`
 - **outlier warning** (Ruby): tenure and monthly payment are ranked against the 7,043 historic customers, and values outside the middle 98% get a warning before predicting, using percentiles saved by `scripts/build_feature_reference.py`
 - **settings sidebar** (Ruby): adjustable risk tier thresholds, a session log of predictions with CSV download, and a model card showing when the model was trained and on how many customers
+- **generated model card** (Ruby): the retraining notebook writes `models/model_card.json` on export, so the card updates whenever the model changes
+- **distribution bubbles** (Ruby): popovers with a histogram of historic tenure and monthly payment, marking the value entered
