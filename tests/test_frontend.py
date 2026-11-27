@@ -53,8 +53,8 @@ def test_predict_shows_probability_from_backend(post):
 
     assert post.call_args.args[0].endswith("/predict_both")
     assert app.metric[0].value == "42.4%"
-    assert app.caption[-2].value == "Moderate Risk"
-    assert "38.1%" in app.caption[-1].value
+    assert app.main.caption[-2].value == "Moderate Risk"
+    assert "38.1%" in app.main.caption[-1].value
 
 
 def test_predict_sends_selected_contract(post):
@@ -125,3 +125,38 @@ def test_unusual_tenure_triggers_warning():
     app.number_input[0].set_value(110).run()
 
     assert "Tenure of 110 months is unusual" in app.warning[0].value
+
+
+def test_sidebar_thresholds_change_the_tier(post):
+    """Moving the cuts in the sidebar reclassifies the same prediction."""
+    post.return_value = Mock(
+        ok=True, json=lambda: {"new_prediction": 0.45, "old_prediction": 0.5}
+    )
+    app = run_app()
+
+    app.sidebar.slider[0].set_value((50, 80)).run()
+    app.button[0].click().run()
+
+    assert app.main.caption[-2].value == "Low Risk"
+
+
+def test_prediction_is_recorded_for_download(post):
+    """After a prediction the sidebar counts it and offers a CSV download."""
+    post.return_value = Mock(
+        ok=True, json=lambda: {"new_prediction": 0.2, "old_prediction": 0.3}
+    )
+    app = run_app()
+    assert "None yet" in app.sidebar.caption[0].value
+
+    app.button[0].click().run()
+
+    assert len(app.session_state["predictions"]) == 1
+    assert app.sidebar.caption[0].value.startswith("1 this session")
+
+
+def test_sidebar_shows_model_card():
+    """The sidebar states when the model was trained and on how much data."""
+    model = run_app().sidebar.caption[-1].value
+
+    assert "trained on 2026-11-26" in model
+    assert "7,043 customers" in model
