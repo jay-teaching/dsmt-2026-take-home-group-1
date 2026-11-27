@@ -10,6 +10,20 @@ BACKEND_URL = os.getenv("BACKEND_URL", "http://localhost:8000")
 
 st.set_page_config(page_title="churn outlook", layout="centered")
 
+
+def backend_is_up() -> bool:
+    """Whether the prediction API answers its health check right now."""
+    try:
+        return requests.get(f"{BACKEND_URL}/health", timeout=2).ok
+    except requests.RequestException:
+        return False
+
+
+if backend_is_up():
+    st.badge("Model online", color="green")
+else:
+    st.badge("Model starting", color="orange")
+
 st.title("Churn Prediction")
 st.write("Please filll in customer details below to check the churn probability.")
 
@@ -69,19 +83,19 @@ with st.container(border=True):
     )
 
 if st.button("Predict", type="primary"):
-    response = requests.post(
-        f"{BACKEND_URL}/predict",
-        json=build_payload(
-            tenure=tenure,
-            monthly_charges=monthly_charges,
-            has_tech_support=has_tech_support,
-            contract=contract,
-            paperless_billing=paperless_billing,
-        ),
-        timeout=10,
+    payload = build_payload(
+        tenure=tenure,
+        monthly_charges=monthly_charges,
+        has_tech_support=has_tech_support,
+        contract=contract,
+        paperless_billing=paperless_billing,
     )
-    if response.ok:
-        probability = response.json()["prediction"]
-        render_risk_score(probability)
+    try:
+        response = requests.post(f"{BACKEND_URL}/predict", json=payload, timeout=10)
+    except requests.RequestException:
+        st.warning("The model is still starting. Try again in a few seconds.")
     else:
-        st.error(f"backend error {response.status_code}: {response.text}")
+        if response.ok:
+            render_risk_score(response.json()["prediction"])
+        else:
+            st.error(f"backend error {response.status_code}: {response.text}")
