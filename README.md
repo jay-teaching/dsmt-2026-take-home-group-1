@@ -161,15 +161,16 @@ GitHub Actions runs on every push and pull request to `main`:
 ## Project structure
 
 ```
-backend.py         FastAPI app
-frontend.py        Streamlit app
-prediction.py      Loads the model and makes predictions
-compose.yaml       Runs backend and frontend together
-docker/            Dockerfiles for backend and frontend
-models/            Trained models
-notebooks/         Models training notebooks
-input/             Raw dataset
-tests/             Unit tests
+backend.py           FastAPI app
+frontend.py          Streamlit app
+frontend_payload.py  Maps frontend form values to the /predict request body
+prediction.py        Loads the model and makes predictions
+compose.yaml         Runs backend and frontend together
+docker/              Dockerfiles for backend and frontend
+models/              Trained models
+notebooks/           Models training notebooks
+input/               Raw dataset
+tests/               Unit tests
 ```
 
 ## Changes made to this repository
@@ -187,3 +188,4 @@ From first commit to now, by concept rather than by commit. See `git log` for th
 - **portable notebook** (Ruby): the retraining notebook resolves its data and model paths itself, so it runs on any OS and from any folder
 - **test setup** (Ruby): `uv run pytest` works out of the box
 - **shared lock file** (Ruby): `uv.lock` is no longer listed in `.gitignore`, so every teammate and every Docker build installs the same pinned versions with `uv sync`
+- **frontend payload** (Ruby): form values (tenure, charges, tech support, contract choice, paperless billing) are mapped to the six-feature `/predict` body in a pure function, tested against the backend schema itself so frontend and API cannot drift apart
