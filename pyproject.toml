@@ -30,3 +30,8 @@ extend-select = ["I"]
 # Azure's HTTP trigger template calls `logging.info(...)` directly (LOG015), so
 # that check is off as well.
 ignore = ["PLR1711", "B018", "LOG015"]
+
+[tool.pytest.ini_options]
+# Tests import top-level modules such as `prediction`, so the repo root must be
+# importable. Without this `uv run pytest` fails while `python -m pytest` works
+pythonpath = ["."]
