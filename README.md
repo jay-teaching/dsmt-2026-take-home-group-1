@@ -161,6 +161,7 @@ uv run marimo edit notebooks/telco_marimo.py         # open the three-feature tr
 uv run marimo edit notebooks/retraining_notebook.py  # open the six-feature training notebook
 uv run notebooks/retraining_notebook.py              # retrain headless and re-export the model
 uv run pytest                                        # run tests
+uv run scripts/build_feature_reference.py           # refresh the historic percentiles the frontend compares against
 ```
 
 The retraining notebook resolves `input/` and `models/` from its own location, so it runs on macOS, Linux and Windows and from any working directory
@@ -179,17 +180,19 @@ GitHub Actions runs on every push and pull request to `main`:
 ## Project structure
 
 ```
-backend.py           FastAPI app
-frontend.py          Streamlit app
-frontend_payload.py  Maps frontend form values to the /predict request body
-frontend_risk.py     Assigns a Low, Moderate or High Risk tier to a churn probability
-prediction.py        Loads the model and makes predictions
-compose.yaml         Runs backend and frontend together
-docker/              Dockerfiles for backend and frontend
-models/              Trained models
-notebooks/           Models training notebooks
-input/               Raw dataset
-tests/               Unit tests
+backend.py             FastAPI app
+frontend.py            Streamlit app
+frontend_payload.py    Maps frontend form values to the /predict request body
+frontend_reference.py  Ranks entered values against historic customers and flags unusual ones
+frontend_risk.py       Assigns a Low, Moderate or High Risk tier to a churn probability
+prediction.py          Loads the model and makes predictions
+compose.yaml           Runs backend and frontend together
+docker/                Dockerfiles for backend and frontend
+models/                Trained models and historic feature percentiles
+notebooks/             Models training notebooks
+scripts/               One-off data scripts
+input/                 Raw dataset
+tests/                 Unit tests
 ```
 
 ## Changes made to this repository
@@ -218,3 +221,4 @@ From first commit to now, by concept rather than by commit. See `git log` for th
 - **risk score and tier** (Ruby): the prediction shows as a churn risk score above a 0 to 100 progress bar in the accent colour, with a Low, Moderate or High Risk tier underneath (below 40%, 40 to 60%, from 60%), the tier thresholds kept in a tested module
 - **backend status** (Ruby): a badge shows whether the model API is online, and a backend that is still starting gives a friendly retry hint instead of a crash
 - **model comparison** (Ruby): below the risk tier, a line shows what the previous three-feature model estimated for the same customer, using `/predict_both`
+- **outlier warning** (Ruby): tenure and monthly payment are ranked against the 7,043 historic customers, and values outside the middle 98% get a warning before predicting, using percentiles saved by `scripts/build_feature_reference.py`
