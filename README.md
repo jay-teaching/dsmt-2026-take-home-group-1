@@ -186,3 +186,4 @@ From first commit to now, by concept rather than by commit. See `git log` for th
 - **documentation** (Erion, Gabriel): run instructions, Codespaces access, API reference and model descriptions
 - **portable notebook** (Ruby): the retraining notebook resolves its data and model paths itself, so it runs on any OS and from any folder
 - **test setup** (Ruby): `uv run pytest` works out of the box
+- **shared lock file** (Ruby): `uv.lock` is no longer listed in `.gitignore`, so every teammate and every Docker build installs the same pinned versions with `uv sync`

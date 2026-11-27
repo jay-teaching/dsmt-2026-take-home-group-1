@@ -208,4 +208,3 @@ __marimo__/
 
 # MLflow
 mlruns/
-uv.lock
