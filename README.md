@@ -121,7 +121,7 @@ It is trained in `notebooks/retraining_notebook.py` and saved, together with its
 The [pre-commit](https://pre-commit.com) framework runs the same checks as CI before every commit, from the terminal and from VS Code alike. Install once per clone:
 
 ```bash
-git config --unset core.hooksPath   # only if you enabled the older .githooks hook
+git config --unset core.hooksPath   # only if you enabled the old .githooks hook before it was removed
 uv run pre-commit install
 ```
 
@@ -133,7 +133,7 @@ Run every hook on the whole repo without committing:
 uv run pre-commit run --all-files
 ```
 
-The hooks live in `.pre-commit-config.yaml`. The older bash hook in `.githooks/` still works with `git config core.hooksPath .githooks`, but the two cannot be active at the same time
+The hooks live in `.pre-commit-config.yaml`. In a dev container or Codespace they are installed automatically when it is created
 
 Install dependencies with [uv](https://docs.astral.sh/uv/):
 
@@ -203,3 +203,4 @@ From first commit to now, by concept rather than by commit. See `git log` for th
 - **frontend payload** (Ruby): form values (tenure, charges, tech support, contract choice, paperless billing) are mapped to the six-feature `/predict` body in a pure function, tested against the backend schema itself so frontend and API cannot drift apart
 - **working frontend** (Ruby): the Streamlit page asks for all six inputs and calls `POST /predict`, replacing a call to an endpoint that did not exist, and the frontend image now ships the payload module
 - **pre-commit framework** (Ruby): ruff, ruff format and ty run through `pre-commit` on every commit, and commit messages are checked against Conventional Commits
+- **single hook system** (Ruby): the earlier bash hook in `.githooks/` is removed and the dev container installs the pre-commit hooks instead
