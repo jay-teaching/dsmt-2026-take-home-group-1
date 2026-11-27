@@ -16,7 +16,7 @@ Then open the streamlit frontend in your browser:
 **https://(codespace-name-with-suffix)-4548.app.github.dev** if you are in a codespace <br/>
 *You can find the url under "Ports" (right next to the "Terminal" tab)*
 
-The form asks for the six inputs of the new model (tenure, monthly charges, tech support, contract, paperless billing) and shows the churn probability returned by `POST /predict`
+The page reads like a telco account statement: the five account details (months with us, monthly plan, contract, tech support add-on, paperless billing) are bill line items, and `check signal` shows the churn probability returned by `POST /predict`
 
 Stop it with:
 
@@ -212,3 +212,5 @@ From first commit to now, by concept rather than by commit. See `git log` for th
 - **single hook system** (Ruby): the earlier bash hook in `.githooks/` is removed and the dev container installs the pre-commit hooks instead
 - **frontend smoke test** (Ruby): `AppTest` runs the Streamlit page headless, checking the six inputs render, a prediction is shown, the chosen contract reaches the request and backend errors are reported
 - **paper theme** (Ruby): Streamlit theme with paper, ink and oxblood colours, serif and mono fonts and a minimal toolbar, shipped in the frontend image
+- **statement layout** (Ruby): inputs laid out as bill line items in an `account details` block, with lowercase copy, a short description under each item and oxblood mono labels
+- **live toggles** (Ruby): tech support and paperless billing are toggles whose description follows their state, for example `paper bills by post` turns into `bills sent by email`

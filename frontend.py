@@ -7,17 +7,60 @@ from frontend_payload import CONTRACTS, build_payload
 
 BACKEND_URL = os.getenv("BACKEND_URL", "http://localhost:8000")
 
-st.title("Telco Churn Predictor")
+st.set_page_config(page_title="churn outlook", layout="centered")
 
-tenure = st.number_input("Tenure (months)", min_value=1, max_value=120, value=12)
-monthly_charges = st.number_input(
-    "Monthly charges", min_value=18.25, max_value=500.0, value=70.0
-)
-has_tech_support = st.checkbox("Has tech support")
-contract = st.selectbox("Contract", CONTRACTS)
-paperless_billing = st.checkbox("Paperless billing")
+st.title("Churn Prediction")
+st.write("Please filll in customer details below to check the churn probability.")
 
-if st.button("Predict"):
+
+def line_item(label: str, note: str):
+    """Lay out one bill line: description on the left, value on the right."""
+    left, right = st.columns([3, 2], vertical_alignment="center")
+    left.markdown(f"{label}  \n:gray[{note}]")
+    return right
+
+
+def toggle_item(label: str, on_note: str, off_note: str) -> bool:
+    """A yes or no bill line whose description follows the toggle state."""
+    left, right = st.columns([3, 2], vertical_alignment="center")
+    is_on = right.toggle(label, label_visibility="collapsed")
+    left.markdown(f"{label}  \n:gray[{on_note if is_on else off_note}]")
+    return is_on
+
+
+with st.container(border=True):
+    st.markdown("`Account Details:`")
+    tenure = line_item("Tenure", "Months").number_input(
+        "months with us",
+        min_value=1,
+        max_value=120,
+        value=12,
+        label_visibility="collapsed",
+    )
+    monthly_charges = line_item(
+        "Monthly Payment", "Charged per month, in $"
+    ).number_input(
+        "monthly plan",
+        min_value=18.25,
+        max_value=500.0,
+        value=70.0,
+        label_visibility="collapsed",
+    )
+    contract = line_item("Contract", "Commitment Term").selectbox(
+        "contract", CONTRACTS, label_visibility="collapsed"
+    )
+    has_tech_support = toggle_item(
+        "Has Tech Support",
+        "Selected: Yes, Add-on included",
+        "Selected: No, no tech support add-on",
+    )
+    paperless_billing = toggle_item(
+        "Uses Paperless Billing",
+        "Selected: Yes, bills sent by email",
+        "Selected: No, bills by post",
+    )
+
+if st.button("Predict", type="primary"):
     response = requests.post(
         f"{BACKEND_URL}/predict",
         json=build_payload(
@@ -31,6 +74,6 @@ if st.button("Predict"):
     )
     if response.ok:
         probability = response.json()["prediction"]
-        st.metric("Churn probability", f"{probability:.1%}")
+        st.metric("churn probability", f"{probability:.1%}")
     else:
-        st.error(f"Backend error {response.status_code}: {response.text}")
+        st.error(f"backend error {response.status_code}: {response.text}")
