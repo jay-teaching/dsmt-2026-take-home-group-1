@@ -5,9 +5,9 @@ Kept free of Streamlit and HTTP so the mapping can be unit tested on its own
 
 from typing import Literal
 
-Contract = Literal["month-to-month", "one year", "two year"]
+Contract = Literal["Month-to-Month", "One Year", "Two Year"]
 
-CONTRACTS: tuple[Contract, ...] = ("month-to-month", "one year", "two year")
+CONTRACTS: tuple[Contract, ...] = ("Month-to-Month", "One Year", "Two Year")
 
 
 def build_payload(
