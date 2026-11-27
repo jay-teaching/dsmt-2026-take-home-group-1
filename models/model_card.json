@@ -1,0 +1,6 @@
+{
+  "model": "Logistic regression, six features",
+  "trained_on": "2026-11-26",
+  "training_rows": 7043,
+  "dataset": "IBM Telco Customer Churn sample"
+}
