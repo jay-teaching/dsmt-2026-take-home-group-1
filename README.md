@@ -24,7 +24,7 @@ Stop it with:
 docker compose down
 ```
 
-The backend can take a few seconds to start, so clicking Predict straight away may fail. Wait a moment and try again.
+The backend can take a few seconds to start. A badge at the top of the page shows `Model starting` until `/health` answers, then `Model online`, and clicking Predict before that shows a short retry hint instead of an error.
 
 ## Design
 
@@ -216,3 +216,4 @@ From first commit to now, by concept rather than by commit. See `git log` for th
 - **statement layout** (Ruby): inputs laid out as bill line items in an `account details` block, with lowercase copy, a short description under each item and oxblood mono labels
 - **live toggles** (Ruby): tech support and paperless billing are toggles whose description follows their state, for example `paper bills by post` turns into `bills sent by email`
 - **risk score and tier** (Ruby): the prediction shows as a churn risk score above a 0 to 100 progress bar in the accent colour, with a Low, Moderate or High Risk tier underneath (below 40%, 40 to 60%, from 60%), the tier thresholds kept in a tested module
+- **backend status** (Ruby): a badge shows whether the model API is online, and a backend that is still starting gives a friendly retry hint instead of a crash
