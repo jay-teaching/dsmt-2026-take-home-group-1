@@ -1,0 +1,17 @@
+# Paper, ink and one oxblood accent. Serif for prose, mono for numbers
+[theme]
+base = "light"
+primaryColor = "#7a2230"
+backgroundColor = "#f3efe6"
+secondaryBackgroundColor = "#e9e3d6"
+textColor = "#1c1a17"
+borderColor = "#cfc6b4"
+showWidgetBorder = true
+baseRadius = "none"
+font = "Newsreader:https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,600&display=swap, serif"
+codeFont = "'IBM Plex Mono':https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&display=swap, monospace"
+baseFontSize = 17
+
+# Hide the deploy button and developer menu for a quieter page
+[client]
+toolbarMode = "minimal"
