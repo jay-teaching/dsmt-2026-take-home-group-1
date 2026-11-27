@@ -1,15 +1,42 @@
+import json
 import os
+from datetime import datetime
+from pathlib import Path
 
 import requests
 import streamlit as st
 
+from frontend_history import to_csv
 from frontend_payload import CONTRACTS, build_payload
 from frontend_reference import is_unusual, load_reference, percentile_rank
-from frontend_risk import risk_tier
+from frontend_risk import HIGH_FROM, LOW_BELOW, risk_tier
 
 BACKEND_URL = os.getenv("BACKEND_URL", "http://localhost:8000")
+MODEL_CARD = Path(__file__).parent / "models" / "model_card.json"
 
 st.set_page_config(page_title="churn outlook", layout="centered")
+
+if "predictions" not in st.session_state:
+    st.session_state.predictions = []
+predictions = st.session_state.predictions
+
+st.sidebar.header("Settings")
+low_cut, high_cut = st.sidebar.slider(
+    "Moderate Risk range",
+    min_value=0,
+    max_value=100,
+    value=(round(LOW_BELOW * 100), round(HIGH_FROM * 100)),
+    format="%d%%",
+)
+# Colour the slider track by tier: yellow for low, orange for moderate, red for high
+st.html(
+    "<style>"
+    '[data-testid="stSidebar"] [data-testid="stSlider"] [role="group"] > div > div:first-child'
+    "{background-image: linear-gradient(to right,"
+    f"#d9a92e {low_cut}%, #cc6e2a {low_cut}% {high_cut}%, #a8322d {high_cut}%)"
+    " !important}"
+    "</style>"
+)
 
 
 def backend_is_up() -> bool:
@@ -48,7 +75,7 @@ def render_risk_score(probability: float, previous: float) -> None:
     """Show the churn risk score, a 0 to 100 bar, its tier and the old model."""
     st.metric("churn probability", f"{probability:.1%}")
     st.progress(probability)
-    st.caption(risk_tier(probability))
+    st.caption(risk_tier(probability, low_cut / 100, high_cut / 100))
     st.caption(f"The previous three-feature model estimated {previous:.1%}.")
 
 
@@ -121,5 +148,41 @@ if st.button("Predict", type="primary"):
         if response.ok:
             result = response.json()
             render_risk_score(result["new_prediction"], result["old_prediction"])
+            predictions.append(
+                {
+                    "time": datetime.now().strftime("%Y-%m-%d %H:%M"),
+                    "tenure": tenure,
+                    "monthly_charges": monthly_charges,
+                    "contract": contract,
+                    "tech_support": has_tech_support,
+                    "paperless_billing": paperless_billing,
+                    "churn_probability": round(result["new_prediction"], 4),
+                    "previous_model": round(result["old_prediction"], 4),
+                    "risk_tier": risk_tier(
+                        result["new_prediction"], low_cut / 100, high_cut / 100
+                    ),
+                }
+            )
         else:
             st.error(f"backend error {response.status_code}: {response.text}")
+
+st.sidebar.subheader("Predictions")
+if predictions:
+    st.sidebar.caption(
+        f"{len(predictions)} this session, last at {predictions[-1]['time'][-5:]}."
+    )
+    st.sidebar.download_button(
+        "Download CSV",
+        data=to_csv(predictions),
+        file_name="churn_predictions.csv",
+        mime="text/csv",
+    )
+else:
+    st.sidebar.caption("None yet this session.")
+
+card = json.loads(MODEL_CARD.read_text())
+st.sidebar.subheader("Model")
+st.sidebar.caption(
+    f"{card['model']}, trained on {card['trained_on']} "
+    f"with {card['training_rows']:,} customers."
+)
