@@ -30,6 +30,10 @@ The backend can take a few seconds to start. A badge at the top of the page show
 
 The frontend reads like a printed report rather than a dashboard: warm paper background, near-black ink and a single oxblood accent, Newsreader for prose and IBM Plex Mono for numbers, square corners and lowercase copy. The theme lives in `.streamlit/config.toml`, so it applies locally and in Docker alike
 
+### Settings sidebar
+
+The sidebar holds a slider for the Moderate Risk range (40% to 60% by default, below is Low Risk and above is High Risk), its track coloured yellow, orange and red by tier, the predictions made this session with a CSV download, and a short model card read from `models/model_card.json`. There is no database: predictions live only in the browser session until downloaded, and the dataset is the static IBM sample. Update `trained_on` in the model card whenever the model is retrained
+
 ## API
 
 The backend runs on port 4547. Interactive docs are under /docs.
@@ -182,13 +186,14 @@ GitHub Actions runs on every push and pull request to `main`:
 ```
 backend.py             FastAPI app
 frontend.py            Streamlit app
+frontend_history.py    Exports the predictions of a session as CSV
 frontend_payload.py    Maps frontend form values to the /predict request body
 frontend_reference.py  Ranks entered values against historic customers and flags unusual ones
 frontend_risk.py       Assigns a Low, Moderate or High Risk tier to a churn probability
 prediction.py          Loads the model and makes predictions
 compose.yaml           Runs backend and frontend together
 docker/                Dockerfiles for backend and frontend
-models/                Trained models and historic feature percentiles
+models/                Trained models, model card and historic feature percentiles
 notebooks/             Models training notebooks
 scripts/               One-off data scripts
 input/                 Raw dataset
@@ -222,3 +227,4 @@ From first commit to now, by concept rather than by commit. See `git log` for th
 - **backend status** (Ruby): a badge shows whether the model API is online, and a backend that is still starting gives a friendly retry hint instead of a crash
 - **model comparison** (Ruby): below the risk tier, a line shows what the previous three-feature model estimated for the same customer, using `/predict_both`
 - **outlier warning** (Ruby): tenure and monthly payment are ranked against the 7,043 historic customers, and values outside the middle 98% get a warning before predicting, using percentiles saved by `scripts/build_feature_reference.py`
+- **settings sidebar** (Ruby): adjustable risk tier thresholds, a session log of predictions with CSV download, and a model card showing when the model was trained and on how many customers
