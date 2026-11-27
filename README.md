@@ -182,6 +182,7 @@ GitHub Actions runs on every push and pull request to `main`:
 backend.py           FastAPI app
 frontend.py          Streamlit app
 frontend_payload.py  Maps frontend form values to the /predict request body
+frontend_risk.py     Assigns a Low, Moderate or High Risk tier to a churn probability
 prediction.py        Loads the model and makes predictions
 compose.yaml         Runs backend and frontend together
 docker/              Dockerfiles for backend and frontend
@@ -214,3 +215,4 @@ From first commit to now, by concept rather than by commit. See `git log` for th
 - **paper theme** (Ruby): Streamlit theme with paper, ink and oxblood colours, serif and mono fonts and a minimal toolbar, shipped in the frontend image
 - **statement layout** (Ruby): inputs laid out as bill line items in an `account details` block, with lowercase copy, a short description under each item and oxblood mono labels
 - **live toggles** (Ruby): tech support and paperless billing are toggles whose description follows their state, for example `paper bills by post` turns into `bills sent by email`
+- **risk score and tier** (Ruby): the prediction shows as a churn risk score above a 0 to 100 progress bar in the accent colour, with a Low, Moderate or High Risk tier underneath (below 40%, 40 to 60%, from 60%), the tier thresholds kept in a tested module
