@@ -43,11 +43,12 @@ def toggle_item(label: str, on_note: str, off_note: str) -> bool:
     return is_on
 
 
-def render_risk_score(probability: float) -> None:
-    """Show the churn risk score, a 0 to 100 bar and its risk tier."""
+def render_risk_score(probability: float, previous: float) -> None:
+    """Show the churn risk score, a 0 to 100 bar, its tier and the old model."""
     st.metric("churn probability", f"{probability:.1%}")
     st.progress(probability)
     st.caption(risk_tier(probability))
+    st.caption(f"The previous three-feature model estimated {previous:.1%}.")
 
 
 with st.container(border=True):
@@ -91,11 +92,14 @@ if st.button("Predict", type="primary"):
         paperless_billing=paperless_billing,
     )
     try:
-        response = requests.post(f"{BACKEND_URL}/predict", json=payload, timeout=10)
+        response = requests.post(
+            f"{BACKEND_URL}/predict_both", json=payload, timeout=10
+        )
     except requests.RequestException:
         st.warning("The model is still starting. Try again in a few seconds.")
     else:
         if response.ok:
-            render_risk_score(response.json()["prediction"])
+            result = response.json()
+            render_risk_score(result["new_prediction"], result["old_prediction"])
         else:
             st.error(f"backend error {response.status_code}: {response.text}")
