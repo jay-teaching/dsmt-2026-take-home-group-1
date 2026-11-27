@@ -163,6 +163,8 @@ The retraining notebook resolves `input/` and `models/` from its own location, s
 
 `uv run pytest` works from the repo root because `pyproject.toml` adds the root to the pytest `pythonpath`, so tests can import `prediction` directly
 
+Tests cover the prediction functions, the frontend payload mapping, and the Streamlit page itself through `AppTest`, with the backend call mocked so no server is needed
+
 ## CI
 
 GitHub Actions runs on every push and pull request to `main`:
@@ -204,3 +206,4 @@ From first commit to now, by concept rather than by commit. See `git log` for th
 - **working frontend** (Ruby): the Streamlit page asks for all six inputs and calls `POST /predict`, replacing a call to an endpoint that did not exist, and the frontend image now ships the payload module
 - **pre-commit framework** (Ruby): ruff, ruff format and ty run through `pre-commit` on every commit, and commit messages are checked against Conventional Commits
 - **single hook system** (Ruby): the earlier bash hook in `.githooks/` is removed and the dev container installs the pre-commit hooks instead
+- **frontend smoke test** (Ruby): `AppTest` runs the Streamlit page headless, checking the six inputs render, a prediction is shown, the chosen contract reaches the request and backend errors are reported
