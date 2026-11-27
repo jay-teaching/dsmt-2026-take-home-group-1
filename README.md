@@ -149,6 +149,8 @@ uv run pytest                                        # run tests
 
 The retraining notebook resolves `input/` and `models/` from its own location, so it runs on macOS, Linux and Windows and from any working directory
 
+`uv run pytest` works from the repo root because `pyproject.toml` adds the root to the pytest `pythonpath`, so tests can import `prediction` directly
+
 ## CI
 
 GitHub Actions runs on every push and pull request to `main`:
@@ -169,3 +171,18 @@ notebooks/         Models training notebooks
 input/             Raw dataset
 tests/             Unit tests
 ```
+
+## Changes made to this repository
+
+From first commit to now, by concept rather than by commit. See `git log` for the detail
+
+- **project setup** (Gabriel): repository, dataset and the original three-feature model
+- **backend first draft** (Erion): a simple prediction backend
+- **code quality tooling** (Erion): ruff for linting, formatting and import sorting, a pre-commit hook that auto-fixes and lets VS Code users commit with a warning, and separate CI workflows for code quality and unit tests
+- **frontend first draft** (Erion): a basic Streamlit page for single predictions
+- **containers** (Erion): Dockerfiles for backend and frontend, a compose setup, and a dev container that enables the hook on start
+- **six-feature model** (Gabriel): retrained with contract length and paperless billing in a marimo notebook, exported alongside the original model
+- **FastAPI backend** (Gabriel): endpoints for the new model, the old model, both side by side, the input schema and a health check, plus ty type checking
+- **documentation** (Erion, Gabriel): run instructions, Codespaces access, API reference and model descriptions
+- **portable notebook** (Ruby): the retraining notebook resolves its data and model paths itself, so it runs on any OS and from any folder
+- **test setup** (Ruby): `uv run pytest` works out of the box
