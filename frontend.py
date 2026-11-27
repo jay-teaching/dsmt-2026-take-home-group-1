@@ -4,6 +4,7 @@ import requests
 import streamlit as st
 
 from frontend_payload import CONTRACTS, build_payload
+from frontend_reference import is_unusual, load_reference, percentile_rank
 from frontend_risk import risk_tier
 
 BACKEND_URL = os.getenv("BACKEND_URL", "http://localhost:8000")
@@ -82,6 +83,25 @@ with st.container(border=True):
         "Selected: Yes, bills sent by email",
         "Selected: No, bills by post",
     )
+
+reference = st.cache_data(load_reference)()
+history = reference["percentiles"]
+st.caption(
+    f"Trained on data from {reference['rows']:,} historic customers, tenure is higher "
+    f"than {percentile_rank(tenure, history['tenure'])}% and monthly payment "
+    f"higher than {percentile_rank(monthly_charges, history['monthly_charges'])}%."
+)
+for name, value, unit, key in (
+    ("Tenure", tenure, "months", "tenure"),
+    ("Monthly payment", monthly_charges, "$", "monthly_charges"),
+):
+    percentiles = history[key]
+    if is_unusual(value, percentiles):
+        st.warning(
+            f"{name} of {value:g} {unit} is unusual: 98% of historic customers "
+            f"lie between {percentiles[1]:g} and {percentiles[99]:g}. "
+            "Treat the prediction with care."
+        )
 
 if st.button("Predict", type="primary"):
     payload = build_payload(
