@@ -44,19 +44,24 @@ def test_page_renders_all_six_inputs():
 
 def test_predict_shows_probability_from_backend(post):
     """A successful response is shown as a percentage with its risk tier."""
-    post.return_value = Mock(ok=True, json=lambda: {"prediction": 0.4236})
+    post.return_value = Mock(
+        ok=True, json=lambda: {"new_prediction": 0.4236, "old_prediction": 0.3812}
+    )
     app = run_app()
 
     app.button[0].click().run()
 
-    assert post.call_args.args[0].endswith("/predict")
+    assert post.call_args.args[0].endswith("/predict_both")
     assert app.metric[0].value == "42.4%"
-    assert app.caption[-1].value == "Moderate Risk"
+    assert app.caption[-2].value == "Moderate Risk"
+    assert "38.1%" in app.caption[-1].value
 
 
 def test_predict_sends_selected_contract(post):
     """The chosen contract reaches the request body as its one-hot dummy."""
-    post.return_value = Mock(ok=True, json=lambda: {"prediction": 0.1})
+    post.return_value = Mock(
+        ok=True, json=lambda: {"new_prediction": 0.1, "old_prediction": 0.1}
+    )
     app = run_app()
 
     app.selectbox[0].select(CONTRACTS[2]).run()
