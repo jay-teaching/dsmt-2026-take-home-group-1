@@ -15,6 +15,7 @@ RUN uv sync --no-dev
 #Copy frontend
 COPY frontend.py .
 COPY frontend_payload.py .
+COPY frontend_risk.py .
 COPY .streamlit/ .streamlit/
 
 # Expose port for backend

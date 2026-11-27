@@ -4,6 +4,7 @@ import requests
 import streamlit as st
 
 from frontend_payload import CONTRACTS, build_payload
+from frontend_risk import risk_tier
 
 BACKEND_URL = os.getenv("BACKEND_URL", "http://localhost:8000")
 
@@ -26,6 +27,13 @@ def toggle_item(label: str, on_note: str, off_note: str) -> bool:
     is_on = right.toggle(label, label_visibility="collapsed")
     left.markdown(f"{label}  \n:gray[{on_note if is_on else off_note}]")
     return is_on
+
+
+def render_risk_score(probability: float) -> None:
+    """Show the churn risk score, a 0 to 100 bar and its risk tier."""
+    st.metric("churn probability", f"{probability:.1%}")
+    st.progress(probability)
+    st.caption(risk_tier(probability))
 
 
 with st.container(border=True):
@@ -74,6 +82,6 @@ if st.button("Predict", type="primary"):
     )
     if response.ok:
         probability = response.json()["prediction"]
-        st.metric("churn probability", f"{probability:.1%}")
+        render_risk_score(probability)
     else:
         st.error(f"backend error {response.status_code}: {response.text}")
