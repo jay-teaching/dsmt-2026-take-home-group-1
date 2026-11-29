@@ -137,7 +137,7 @@ git config --unset core.hooksPath   # only if you enabled the old .githooks hook
 uv run pre-commit install
 ```
 
-On `git commit` it runs `ruff check --fix`, `ruff format` and `ty check` on the code, then checks that the message follows [Conventional Commits](https://www.conventionalcommits.org), for example `feat(frontend): add contract input`. Messages like `feat : creates api` or `updated readme` are rejected
+On `git commit` it checks the code with `ruff check`, `ruff format --check` and `ty check`, without changing any files. If a check fails, the commit is stopped and the hook's name tells you the fix: run `uvx ruff check --fix` or `uvx ruff format`, or fix type errors by hand, then stage the changes and commit again. It then checks that the message follows [Conventional Commits](https://www.conventionalcommits.org), for example `feat(frontend): add contract input`. Messages like `feat : creates api` or `updated readme` are rejected
 
 Run every hook on the whole repo without committing:
 
