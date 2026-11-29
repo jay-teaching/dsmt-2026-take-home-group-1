@@ -176,7 +176,15 @@ The retraining notebook resolves `input/` and `models/` from its own location, s
 
 `uv run pytest` works from the repo root because `pyproject.toml` adds the root to the pytest `pythonpath`, so tests can import `prediction` directly
 
-Tests cover the prediction functions, the frontend payload mapping, and the Streamlit page itself through `AppTest`, with the backend call mocked so no server is needed
+Tests cover every module, one test file each in `tests/`:
+
+- `test_prediction.py`: both prediction functions return a probability
+- `test_backend.py`: `/health` answers 200 when the models work and 503 when one fails
+- `test_frontend_payload.py`: form values map to the `/predict` body the backend schema accepts
+- `test_frontend_risk.py`: probabilities land in the right risk tier, including custom thresholds
+- `test_frontend_history.py`: the session's predictions export to CSV
+- `test_frontend_reference.py`: the historic percentiles and histograms are complete and ranked correctly
+- `test_frontend.py`: the Streamlit page itself through `AppTest`, with the backend calls mocked so no server is needed
 
 ## CI
 
