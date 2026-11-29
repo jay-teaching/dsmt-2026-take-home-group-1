@@ -33,8 +33,11 @@ def _():
 
 @app.cell
 def _():
-    DATA_PATH = Path("input/WA_Fn-UseC_-Telco-Customer-Churn.csv")
-    MODEL_SAVE_PATH = Path("models/telco_logistic_regression.joblib")
+    # Resolve paths from the notebook location so the notebook runs on any OS
+    # and from any working directory
+    ROOT = Path(__file__).resolve().parents[1]
+    DATA_PATH = ROOT / "input" / "WA_Fn-UseC_-Telco-Customer-Churn.csv"
+    MODEL_SAVE_PATH = ROOT / "models" / "telco_logistic_regression.joblib"
 
     SAVE_MODEL = False
 

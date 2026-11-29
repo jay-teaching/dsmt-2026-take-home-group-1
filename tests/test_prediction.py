@@ -1,3 +1,8 @@
+import os
+import subprocess
+import sys
+from pathlib import Path
+
 import prediction
 
 
@@ -22,3 +27,18 @@ def test_new_make_prediction_simple():
         PaperlessBilling=1,
     )
     assert isinstance(new_result, float)
+
+
+def test_models_load_from_any_working_directory(tmp_path):
+    """Importing prediction outside the repo root still finds the models."""
+    root = Path(__file__).parents[1]
+    result = subprocess.run(
+        [sys.executable, "-c", "import prediction"],
+        cwd=tmp_path,
+        env=os.environ | {"PYTHONPATH": str(root)},
+        capture_output=True,
+        check=False,
+        text=True,
+    )
+
+    assert result.returncode == 0, result.stderr

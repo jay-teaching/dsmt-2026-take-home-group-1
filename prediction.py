@@ -6,13 +6,18 @@ Each function takes keyword arguments corresponding to the features used in the 
 to futher deatils please refer to the dedicated NOTEBOOKS in the `notebooks` directory, which provide a comprehensive overview of the model training and evaluation process.
 """
 
+from pathlib import Path
+
 import joblib
 import pandas as pd
+
+# Resolved from this file, so the models load whatever the working directory
+MODELS_DIR = Path(__file__).parent / "models"
 
 # Edit this list to match the features used in your model
 FEATURE_ORDER = ["tenure", "MonthlyCharges", "TechSupport_yes"]
 
-BUNDLE = joblib.load("models/telco_logistic_regression.joblib")
+BUNDLE = joblib.load(MODELS_DIR / "telco_logistic_regression.joblib")
 MODEL, SCALER = BUNDLE["model"], BUNDLE["scaler"]
 
 
@@ -60,7 +65,7 @@ NEW_FEATURE_ARGUMENTS = {
     "PaperlessBilling": "PaperlessBilling",
 }
 
-NEW_BUNDLE = joblib.load("models/ext_telco_logistic_regression.joblib")
+NEW_BUNDLE = joblib.load(MODELS_DIR / "ext_telco_logistic_regression.joblib")
 NEW_MODEL, NEW_SCALER = NEW_BUNDLE["model"], NEW_BUNDLE["scaler"]
 
 
