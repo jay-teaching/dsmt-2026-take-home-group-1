@@ -7,6 +7,7 @@ import requests
 from streamlit.testing.v1 import AppTest
 
 from frontend_payload import CONTRACTS
+from frontend_reference import load_reference
 
 ROOT = Path(__file__).parents[1]
 APP = str(ROOT / "frontend.py")
@@ -117,7 +118,10 @@ def test_inputs_are_placed_against_history():
     """A caption ranks the numeric inputs against historic customers."""
     app = run_app()
 
-    assert any("historic customers" in c.value for c in app.caption)
+    rows = load_reference()["rows"]
+    assert any(
+        f"Compared with {rows:,} historic customers" in c.value for c in app.caption
+    )
     assert not app.warning
 
 

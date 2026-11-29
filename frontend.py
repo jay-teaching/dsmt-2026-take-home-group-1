@@ -115,7 +115,7 @@ with st.container(border=True):
 reference = st.cache_data(load_reference)()
 history = reference["percentiles"]
 st.caption(
-    f"Trained on data from {reference['rows']:,} historic customers, tenure is higher "
+    f"Compared with {reference['rows']:,} historic customers, tenure is higher "
     f"than {percentile_rank(tenure, history['tenure'])}% and monthly payment "
     f"higher than {percentile_rank(monthly_charges, history['monthly_charges'])}%."
 )
