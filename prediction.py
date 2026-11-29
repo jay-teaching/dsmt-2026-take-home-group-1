@@ -65,8 +65,10 @@ NEW_FEATURE_ARGUMENTS = {
     "PaperlessBilling": "PaperlessBilling",
 }
 
-NEW_BUNDLE = joblib.load(MODELS_DIR / "ext_telco_logistic_regression.joblib")
-NEW_MODEL, NEW_SCALER = NEW_BUNDLE["model"], NEW_BUNDLE["scaler"]
+# Unlike the old model's {"model", "scaler"} dict, the retraining notebook saves
+# a scikit-learn Pipeline that scales and predicts in one step, so it is used
+# whole rather than taken apart by step name
+NEW_PIPELINE = joblib.load(MODELS_DIR / "ext_telco_logistic_regression.joblib")
 
 
 def new_make_prediction(**kwargs: float) -> float:
@@ -81,14 +83,11 @@ def new_make_prediction(**kwargs: float) -> float:
     except KeyError as e:
         raise ValueError(f"Missing feature: {e.args[0]}") from e
 
-    # Format features for scaling
+    # Format features for the pipeline
     features = pd.DataFrame([args], columns=NEW_FEATURE_ORDER)
 
-    # Scale features with saved scaler
-    scaled = NEW_SCALER.transform(features)
-
-    # Predict with saved model
-    prob = float(NEW_MODEL.predict_proba(scaled)[0, 1])
+    # Scale and predict with the saved pipeline
+    prob = float(NEW_PIPELINE.predict_proba(features)[0, 1])
 
     # Output the probability
     print(f"Churn probability: {prob:.4f}")

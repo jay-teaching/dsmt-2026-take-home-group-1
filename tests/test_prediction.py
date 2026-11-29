@@ -3,6 +3,9 @@ import subprocess
 import sys
 from pathlib import Path
 
+import joblib
+from sklearn.pipeline import Pipeline
+
 import prediction
 
 
@@ -42,3 +45,21 @@ def test_models_load_from_any_working_directory(tmp_path):
     )
 
     assert result.returncode == 0, result.stderr
+
+
+def test_old_model_file_matches_feature_order():
+    """The old file is a dict whose scaler expects exactly FEATURE_ORDER."""
+    bundle = joblib.load(prediction.MODELS_DIR / "telco_logistic_regression.joblib")
+
+    assert set(bundle) == {"model", "scaler"}
+    assert list(bundle["scaler"].feature_names_in_) == prediction.FEATURE_ORDER
+
+
+def test_new_model_file_matches_feature_order():
+    """The new file is a Pipeline that expects exactly NEW_FEATURE_ORDER."""
+    pipeline = joblib.load(
+        prediction.MODELS_DIR / "ext_telco_logistic_regression.joblib"
+    )
+
+    assert isinstance(pipeline, Pipeline)
+    assert list(pipeline.feature_names_in_) == prediction.NEW_FEATURE_ORDER

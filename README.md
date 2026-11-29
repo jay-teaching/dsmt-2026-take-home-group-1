@@ -124,7 +124,7 @@ A `scikit-learn` logistic regression using six features:
 - `2year_contract` : if it is a 2 year biding contract
 - `PaperlessBilling` : if the customer don't receive paper bills 
 
-It is trained in `notebooks/retraining_notebook.py` and saved, together with its scaler, to `models/ext_telco_logistic_regression.joblib`.
+It is trained in `notebooks/retraining_notebook.py` and saved as a scikit-learn `Pipeline` (scaler and model in one object) to `models/ext_telco_logistic_regression.joblib`.
 
 ## Development
 
