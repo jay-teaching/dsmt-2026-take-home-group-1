@@ -8,6 +8,7 @@ To serve the API, run:
 """
 
 from fastapi import FastAPI
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
 from prediction import new_make_prediction, old_make_prediction
@@ -95,9 +96,14 @@ def health_check():
         }
 
     except (AttributeError, TypeError, ValueError) as e:
-        return {
-            "status": "unhealthy",
-            "api": "running",
-            "model": "error",
-            "error": str(e),
-        }
+        # 503 so callers that only look at the status code, such as the
+        # frontend badge, see a broken model as unavailable
+        return JSONResponse(
+            status_code=503,
+            content={
+                "status": "unhealthy",
+                "api": "running",
+                "model": "error",
+                "error": str(e),
+            },
+        )
