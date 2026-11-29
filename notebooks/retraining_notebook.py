@@ -258,6 +258,7 @@ def _(df_final):
         recall_score,
         roc_auc_score,
     )
+    from sklearn.model_selection import train_test_split
     from sklearn.pipeline import Pipeline
     from sklearn.preprocessing import StandardScaler
 
@@ -271,8 +272,15 @@ def _(df_final):
         "PaperlessBilling",
     ]
 
-    X_train_new = df_final[new_features]
-    y_train = df_final["Churn_dummy"]
+    X_new = df_final[new_features]
+    y = df_final["Churn_dummy"]
+
+    # Same 80/20 split and seed as notebooks/telco_marimo.py, which trained
+    # the old model. Both notebooks keep the same rows in the same order, so
+    # the test set holds the same customers that neither model has seen
+    X_train_new, X_test_new, y_train, y_test = train_test_split(
+        X_new, y, test_size=0.20, stratify=y, random_state=42
+    )
 
     # Create model
     new_model = Pipeline(
@@ -282,15 +290,17 @@ def _(df_final):
         ]
     )
 
-    # Train the pipeline
+    # Train on the training set only
     new_model.fit(X_train_new, y_train)
 
-    # Train NEw model
-    y_pred_new = new_model.predict(X_train_new)
-    y_proba_new = new_model.predict_proba(X_train_new)[:, 1]
+    # Score the held-out test set
+    y_pred_new = new_model.predict(X_test_new)
+    y_proba_new = new_model.predict_proba(X_test_new)[:, 1]
 
-    print(y_proba_new)
+    print(f"Trained on {len(y_train)} customers, tested on {len(y_test)}")
     return (
+        X_new,
+        X_test_new,
         accuracy_score,
         f1_score,
         joblib,
@@ -298,9 +308,10 @@ def _(df_final):
         precision_score,
         recall_score,
         roc_auc_score,
+        y,
         y_pred_new,
         y_proba_new,
-        y_train,
+        y_test,
     )
 
 
@@ -315,8 +326,8 @@ def _(mo):
 @app.cell
 def _(
     MODELS_DIR,
+    X_test_new,
     accuracy_score,
-    df_final,
     f1_score,
     joblib,
     pd,
@@ -325,7 +336,7 @@ def _(
     roc_auc_score,
     y_pred_new,
     y_proba_new,
-    y_train,
+    y_test,
 ):
     # Import old model and scaler
     telco_logistic_regression = joblib.load(
@@ -335,14 +346,14 @@ def _(
     old_model = telco_logistic_regression["model"]
     old_scaler = telco_logistic_regression["scaler"]
 
-    # Prepare data
-    X_train_old = old_scaler.transform(
-        df_final[["tenure", "MonthlyCharges", "TechSupport_yes"]]
+    # Prepare the same held-out customers for the old model
+    X_test_old = old_scaler.transform(
+        X_test_new[["tenure", "MonthlyCharges", "TechSupport_yes"]]
     )
 
     # Predict with old model
-    y_pred_old = old_model.predict(X_train_old)
-    y_proba_old = old_model.predict_proba(X_train_old)[:, 1]
+    y_pred_old = old_model.predict(X_test_old)
+    y_proba_old = old_model.predict_proba(X_test_old)[:, 1]
 
     # compares model performances
     models = {
@@ -356,31 +367,28 @@ def _(
         results.append(
             {
                 "Model": name,
-                "Accuracy": accuracy_score(y_train, y_pred),
-                "Precision": precision_score(y_train, y_pred),
-                "Recall": recall_score(y_train, y_pred),
-                "F1-score": f1_score(y_train, y_pred),
-                "ROC-AUC": roc_auc_score(y_train, y_proba),
+                "Accuracy": accuracy_score(y_test, y_pred),
+                "Precision": precision_score(y_test, y_pred),
+                "Recall": recall_score(y_test, y_pred),
+                "F1-score": f1_score(y_test, y_pred),
+                "ROC-AUC": roc_auc_score(y_test, y_proba),
             }
         )
 
     results_df = pd.DataFrame(results)
 
     print(results_df.round(3))
-    # 0.793
-    # 0.639
-    # 0.511
-    # 0.568
-    # 0.833
     return
 
 
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    Conclusion :
-    - New model recall is significatively higher than the old model
-    - Accuracy and precision are similar to the previous model
+    Conclusion, on the 1,407 held-out customers neither model was trained on:
+    - The new model catches more churners: recall rises from 0.481 to 0.519
+    - It ranks customers slightly better: ROC-AUC 0.827 against 0.818, F1 0.557 against 0.546
+    - In exchange it raises a few more false alarms: accuracy 0.780 against 0.787, precision 0.601 against 0.632
+    - The gain is modest. For churn, missing a leaving customer usually costs more than a false alarm, so the higher recall makes the new model the better choice
     """)
     return
 
@@ -394,21 +402,27 @@ def _(mo):
 
 
 @app.cell
-def _(MODELS_DIR, joblib, new_model, y_train):
+def _(MODELS_DIR, X_new, joblib, new_model, y):
     import json
     from datetime import date
 
+    from sklearn.base import clone
+
     MODELS_DIR.mkdir(exist_ok=True)
 
-    joblib.dump(new_model, MODELS_DIR / "ext_telco_logistic_regression.joblib")
+    # The test set has done its job of scoring the method, so the shipped
+    # model is refitted with the same settings on every customer
+    final_model = clone(new_model).fit(X_new, y)
+
+    joblib.dump(final_model, MODELS_DIR / "ext_telco_logistic_regression.joblib")
 
     # The model card is rewritten on every export so the frontend always shows
     # when the model was trained and on how much data
     model_card = {
         "model": "Logistic regression, six features",
         "trained_on": date.today().isoformat(),
-        "training_rows": len(y_train),
-        "features": list(new_model.feature_names_in_),
+        "training_rows": len(y),
+        "features": list(final_model.feature_names_in_),
         "dataset": "IBM Telco Customer Churn sample",
     }
     (MODELS_DIR / "model_card.json").write_text(json.dumps(model_card, indent=2) + "\n")
