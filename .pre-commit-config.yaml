@@ -5,16 +5,16 @@ repos:
     rev: v0.17.6
     hooks:
       - id: ruff-check
-        name: "lint (fix: uvx ruff check --fix)"
+        name: "lint (fix: uvx ruff@0.17.6 check --fix)"
       - id: ruff-format
-        name: "format (fix: uvx ruff format)"
+        name: "format (fix: uvx ruff@0.17.6 format)"
         args: [--check, --diff]
 
   - repo: local
     hooks:
       - id: ty
-        name: "types (fix by hand, details: uvx ty check)"
-        entry: uvx ty check
+        name: "types (fix by hand, details: uvx ty@0.0.113 check)"
+        entry: uvx ty@0.0.113 check
         language: system
         types: [python]
         pass_filenames: false

@@ -137,7 +137,7 @@ git config --unset core.hooksPath   # only if you enabled the old .githooks hook
 uv run pre-commit install
 ```
 
-On `git commit` it checks the code with `ruff check`, `ruff format --check` and `ty check`, without changing any files. If a check fails, the commit is stopped and the hook's name tells you the fix: run `uvx ruff check --fix` or `uvx ruff format`, or fix type errors by hand, then stage the changes and commit again. It then checks that the message follows [Conventional Commits](https://www.conventionalcommits.org), for example `feat(frontend): add contract input`. Messages like `feat : creates api` or `updated readme` are rejected
+On `git commit` it checks the code with `ruff check`, `ruff format --check` and `ty check`, without changing any files. If a check fails, the commit is stopped and the hook's name tells you the fix: run `uvx ruff@0.17.6 check --fix` or `uvx ruff@0.17.6 format`, or fix type errors by hand, then stage the changes and commit again. It then checks that the message follows [Conventional Commits](https://www.conventionalcommits.org), for example `feat(frontend): add contract input`. Messages like `feat : creates api` or `updated readme` are rejected
 
 Run every hook on the whole repo without committing:
 
@@ -146,6 +146,8 @@ uv run pre-commit run --all-files
 ```
 
 The hooks live in `.pre-commit-config.yaml`. In a dev container or Codespace they are installed automatically when it is created
+
+ruff and ty are pinned to the same versions in `.pre-commit-config.yaml` and `.github/workflows/code_quality.yaml`, so a commit that passes locally also passes CI. To upgrade a tool, change its version in both files in the same commit
 
 Install dependencies with [uv](https://docs.astral.sh/uv/):
 
