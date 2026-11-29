@@ -56,7 +56,7 @@ def _(mo):
     ### Features already used :
 
     * `tenure` : is equal to the number of months the customer uses the service
-    * `TechSupport` : if the customer has received tech support
+    * `TechSupport` : if the customer subscribes to the tech support add-on
     * `MonthlyCharges` : the price paid for the customer every month
     """)
     return
@@ -224,16 +224,16 @@ def _(mo):
     - **`MonthlyCharges`**: Amount charged to the customer each month.
       *Intuition:* Higher monthly charges may increase churn probability if customers perceive the service as too expensive compared to its value.
 
-    - **`TechSupport`**: Indicates whether the customer subscribes to technical support (1 = Yes, 0 = No).
+    - **`TechSupport_yes`**: Indicates whether the customer subscribes to technical support (1 = Yes, 0 = No).
       *Intuition:* Customers without technical support may be more likely to churn due to unresolved technical issues or a less satisfactory customer experience.
 
-    - **`1_year_contract`**: Indicates whether the customer has a one-year contract (1 = Yes, 0 = No).
+    - **`1year_contract`**: Indicates whether the customer has a one-year contract (1 = Yes, 0 = No).
       *Intuition:* A one-year commitment may reduce churn compared to a month-to-month contract by encouraging customer retention.
 
-    - **`2_year_contract`**: Indicates whether the customer has a two-year contract (1 = Yes, 0 = No).
+    - **`2year_contract`**: Indicates whether the customer has a two-year contract (1 = Yes, 0 = No).
       *Intuition:* Longer contractual commitments may significantly reduce churn by increasing customer retention and limiting opportunities to cancel.
 
-    - **`PaperlessBilling`**: Indicates whether the customer receives paper bills (1 = Yes, 0 = No).
+    - **`PaperlessBilling`**: Indicates whether the customer receives paperless (electronic) bills instead of paper bills (1 = paperless, 0 = paper).
       *Intuition:* Paperless billing may be associated with different customer behaviours and levels of engagement, potentially influencing churn probability.
     """)
     return
