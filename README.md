@@ -244,3 +244,9 @@ From first commit to now, by concept rather than by commit. See `git log` for th
 - **settings sidebar** (Ruby): adjustable risk tier thresholds, a session log of predictions with CSV download, and a model card showing when the model was trained and on how many customers
 - **generated model card** (Ruby): the retraining notebook writes `models/model_card.json` on export, so the card updates whenever the model changes
 - **distribution bubbles** (Ruby): popovers with a histogram of historic tenure and monthly payment, marking the value entered
+- **consistent customer counts** (David): the caption under the inputs says it compares with the 7,043 historic customers instead of claiming the model was trained on them, since training uses the 7,032 rows the model card shows
+- **honest health check** (David): `/health` answers 503 when a model fails, so the badge no longer shows `Model online` for a broken model, with the first backend tests
+- **fair model comparison** (David): the retraining notebook scores both models on the same 1,407 held-out customers neither was trained on, then refits on every row for export. The new model's gain turns out modest: recall 0.519 against 0.481, ROC-AUC 0.827 against 0.818
+- **docs that match the code** (David): the README describes the pre-commit hooks as checks, uses the labels and toggle text the page really shows, lists what each test file covers, and the notebook describes `PaperlessBilling` and the contract features correctly
+- **portable, explicit model loading** (David): `prediction.py` and the three-feature notebook find their files from their own location, and the six-feature pipeline is used whole instead of taken apart by step name, with tests on both model files' format and feature order
+- **pinned tools** (David): `altair` is a declared dependency, and ruff and ty run at the same pinned versions in pre-commit and CI
