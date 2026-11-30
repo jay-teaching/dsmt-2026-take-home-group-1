@@ -14,12 +14,9 @@ RUN uv sync --no-dev
 
 #Copy frontend
 COPY frontend.py .
-COPY frontend_history.py .
-COPY frontend_payload.py .
-COPY frontend_reference.py .
+COPY frontend_lib/ frontend_lib/
 COPY models/feature_reference.json models/
 COPY models/model_card.json models/
-COPY frontend_risk.py .
 COPY .streamlit/ .streamlit/
 
 # Expose port for backend

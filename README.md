@@ -200,10 +200,11 @@ GitHub Actions runs on every push and pull request to `main`:
 ```
 backend.py             FastAPI app
 frontend.py            Streamlit app
-frontend_history.py    Exports the predictions of a session as CSV
-frontend_payload.py    Maps frontend form values to the /predict request body
-frontend_reference.py  Ranks entered values against historic customers and flags unusual ones
-frontend_risk.py       Assigns a Low, Moderate or High Risk tier to a churn probability
+frontend_lib/          Helpers for the Streamlit app, kept free of Streamlit so they can be unit tested
+  frontend_history.py    Exports the predictions of a session as CSV
+  frontend_payload.py    Maps frontend form values to the /predict request body
+  frontend_reference.py  Ranks entered values against historic customers and flags unusual ones
+  frontend_risk.py       Assigns a Low, Moderate or High Risk tier to a churn probability
 prediction.py          Loads the model and makes predictions
 compose.yaml           Runs backend and frontend together
 docker/                Dockerfiles for backend and frontend

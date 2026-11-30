@@ -7,7 +7,7 @@ free of Streamlit so the comparisons can be unit tested on their own
 import json
 from pathlib import Path
 
-REFERENCE_PATH = Path(__file__).parent / "models" / "feature_reference.json"
+REFERENCE_PATH = Path(__file__).parents[1] / "models" / "feature_reference.json"
 
 
 def load_reference(path: Path = REFERENCE_PATH) -> dict:
