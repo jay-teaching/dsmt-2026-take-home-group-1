@@ -3,7 +3,7 @@ from typing import Any
 import pytest
 
 from backend import Customer
-from frontend_payload import CONTRACTS, build_payload
+from frontend_lib.frontend_payload import CONTRACTS, build_payload
 
 
 def make_payload(**overrides):

@@ -7,10 +7,10 @@ import altair as alt
 import requests
 import streamlit as st
 
-from frontend_history import to_csv
-from frontend_payload import CONTRACTS, build_payload
-from frontend_reference import is_unusual, load_reference, percentile_rank
-from frontend_risk import HIGH_FROM, LOW_BELOW, risk_tier
+from frontend_lib.frontend_history import to_csv
+from frontend_lib.frontend_payload import CONTRACTS, build_payload
+from frontend_lib.frontend_reference import is_unusual, load_reference, percentile_rank
+from frontend_lib.frontend_risk import HIGH_FROM, LOW_BELOW, risk_tier
 
 BACKEND_URL = os.getenv("BACKEND_URL", "http://localhost:8000")
 MODEL_CARD = Path(__file__).parent / "models" / "model_card.json"

@@ -3,7 +3,7 @@ import io
 
 import pytest
 
-from frontend_history import COLUMNS, to_csv
+from frontend_lib.frontend_history import COLUMNS, to_csv
 
 RECORD = {
     "time": "2026-11-27 19:30",

@@ -1,6 +1,6 @@
 import pytest
 
-from frontend_risk import risk_tier
+from frontend_lib.frontend_risk import risk_tier
 
 
 @pytest.mark.parametrize(

@@ -6,8 +6,8 @@ import pytest
 import requests
 from streamlit.testing.v1 import AppTest
 
-from frontend_payload import CONTRACTS
-from frontend_reference import load_reference
+from frontend_lib.frontend_payload import CONTRACTS
+from frontend_lib.frontend_reference import load_reference
 
 ROOT = Path(__file__).parents[1]
 APP = str(ROOT / "frontend.py")

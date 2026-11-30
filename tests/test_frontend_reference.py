@@ -1,6 +1,6 @@
 import pytest
 
-from frontend_reference import is_unusual, load_reference, percentile_rank
+from frontend_lib.frontend_reference import is_unusual, load_reference, percentile_rank
 
 UNIFORM = [float(i) for i in range(101)]
 
