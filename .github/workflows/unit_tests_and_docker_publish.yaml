@@ -27,7 +27,7 @@ jobs:
       run: uv run python -m pytest
 
   publish:
-    needs: build
+    needs: test
     runs-on: ubuntu-latest
     strategy:
       matrix:
