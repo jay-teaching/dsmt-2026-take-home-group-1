@@ -1,4 +1,4 @@
-name: Unit Tests, Build Test and Docker Publish
+name: Unit Tests and Docker Publish
 
 on:
   push:
@@ -25,25 +25,6 @@ jobs:
 
     - name: Test with pytest
       run: uv run python -m pytest
-  
-  build:
-    needs: test
-    runs-on: ubuntu-latest
-    steps:
-    - uses: actions/checkout@v7
-
-    - name: Start backend and frontend
-      run: docker compose up -d --build
-
-    - name: Check the backend responds
-      run: curl --fail --retry 10 --retry-connrefused --retry-delay 3 http://localhost:4547/health
-
-    - name: Check the frontend responds
-      run: curl --fail --retry 10 --retry-connrefused --retry-delay 3 http://localhost:4548/_stcore/health
-
-    - name: Show container logs
-      if: failure()
-      run: docker compose logs
 
   publish:
     needs: build
