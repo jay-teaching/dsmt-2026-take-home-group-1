@@ -1,4 +1,4 @@
-name: Unit Tests and Docker Publish
+name: Unit Tests and Deployment
 
 on:
   push:
@@ -75,6 +75,7 @@ jobs:
       contents: read
       id-token: write
     strategy:
+      max-parallel: 1
       matrix:
         service: [ backend, frontend ]
     steps:
