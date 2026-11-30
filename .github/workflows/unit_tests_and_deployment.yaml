@@ -3,6 +3,19 @@ name: Unit Tests and Docker Publish
 on:
   push:
     branches: [ "main" ]
+    paths:
+      - "backend.py"
+      - "prediction.py"
+      - "frontend.py"
+      - "frontend_lib/**"
+      - "models/**"
+      - ".streamlit/**"
+      - "docker/**"
+      - "pyproject.toml"
+      - "uv.lock"
+      - ".python-version"
+      - "tests/**"
+      - ".github/workflows/unit_tests_and_deployment.yaml"
   workflow_dispatch:
 
 permissions:
@@ -55,3 +68,27 @@ jobs:
         tags: |
           ghcr.io/${{ github.repository }}-${{ matrix.service }}:latest
           ghcr.io/${{ github.repository }}-${{ matrix.service }}:${{ github.sha }}
+  deploy:
+    needs: publish
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    strategy:
+      matrix:
+        service: [ backend, frontend ]
+    steps:
+    - name: Log in to Azure
+      uses: azure/login@v3
+      with:
+        client-id: ${{ vars.AZURE_CLIENT_ID }}
+        tenant-id: ${{ vars.AZURE_TENANT_ID }}
+        subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+    - name: Deploy ${{ matrix.service }}
+      run: |
+        az extension add --name containerapp --upgrade --yes
+        az containerapp update \
+          --name ${{ matrix.service }} \
+          --resource-group ${{ vars.AZURE_RESOURCE_GROUP }} \
+          --image ghcr.io/${{ github.repository }}-${{ matrix.service }}:${{ github.sha }}
