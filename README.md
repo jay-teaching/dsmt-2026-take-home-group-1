@@ -138,66 +138,7 @@ It is trained in `notebooks/retraining_notebook.py` and saved as a scikit-learn 
 
 ## Development
 
-### Pre-commit hooks
-
-The [pre-commit](https://pre-commit.com) framework runs the same checks as CI before every commit, from the terminal and from VS Code alike. Install once per clone:
-
-```bash
-git config --unset core.hooksPath   # only if you enabled the old .githooks hook before it was removed
-uv run pre-commit install
-```
-
-On `git commit` it checks the code with `ruff check`, `ruff format --check` and `ty check`, without changing any files. If a check fails, the commit is stopped and the hook's name tells you the fix: run `uvx ruff@0.17.6 check --fix` or `uvx ruff@0.17.6 format`, or fix type errors by hand, then stage the changes and commit again. It then checks that the message follows [Conventional Commits](https://www.conventionalcommits.org), for example `feat(frontend): add contract input`. Messages like `feat : creates api` or `updated readme` are rejected
-
-Run every hook on the whole repo without committing:
-
-```bash
-uv run pre-commit run --all-files
-```
-
-The hooks live in `.pre-commit-config.yaml`. In a dev container or Codespace they are installed automatically when it is created
-
-ruff and ty are pinned to the same versions in `.pre-commit-config.yaml` and `.github/workflows/code_quality.yaml`, so a commit that passes locally also passes CI. To upgrade a tool, change its version in both files in the same commit
-
-Install dependencies with [uv](https://docs.astral.sh/uv/):
-
-```bash
-uv sync
-```
-
-Run without Docker (two terminals):
-
-```bash
-uv run fastapi dev backend.py        # backend on port 8000
-uv run streamlit run frontend.py     # frontend, talks to localhost:8000 by default
-```
-
-The frontend reads the backend address from the `BACKEND_URL` environment variable.
-
-Other commands:
-
-```bash
-uv run marimo edit notebooks/telco_marimo.py         # open the three-feature training notebook
-uv run marimo edit notebooks/retraining_notebook.py  # open the six-feature training notebook
-uv run notebooks/retraining_notebook.py              # retrain headless, re-export the model and its model card
-uv run pytest                                        # run tests
-uv run scripts/build_feature_reference.py           # refresh the historic percentiles and histograms the frontend shows
-```
-
-The retraining notebook resolves `input/` and `models/` from its own location, so it runs on macOS, Linux and Windows and from any working directory
-
-`uv run pytest` works from the repo root because `pyproject.toml` adds the root to the pytest `pythonpath`, so tests can import `prediction` directly
-
-Tests cover every module, one test file each in `tests/`:
-
-- `test_prediction.py`: both prediction functions return a probability
-- `test_backend.py`: `/health` answers 200 when the models work and 503 when one fails
-- `test_frontend_payload.py`: form values map to the `/predict` body the backend schema accepts
-- `test_frontend_risk.py`: probabilities land in the right risk tier, including custom thresholds
-- `test_frontend_history.py`: the session's predictions export to CSV
-- `test_frontend_cost.py`: expected loss, break-even churn probability and contact timing follow the cost rules
-- `test_frontend_reference.py`: the historic percentiles and histograms are complete and ranked correctly
-- `test_frontend.py`: the Streamlit page itself through `AppTest`, with the backend calls mocked so no server is needed
+Setup, running without Docker, tests and pre-commit hooks are in [docs/development.md](docs/development.md).
 
 ## CI
 
@@ -220,6 +161,7 @@ frontend_lib/          Helpers for the Streamlit app, kept free of Streamlit so 
 prediction.py          Loads the model and makes predictions
 compose.yaml           Runs backend and frontend together
 docker/                Dockerfiles for backend and frontend
+docs/                  Documentation site (Zensical), API and development guide
 models/                Trained models, model card and historic feature percentiles and histograms
 notebooks/             Models training notebooks
 scripts/               One-off data scripts
@@ -264,3 +206,4 @@ From first commit to now, by concept rather than by commit. See `git log` for th
 - **portable, explicit model loading** (David): `prediction.py` and the three-feature notebook find their files from their own location, and the six-feature pipeline is used whole instead of taken apart by step name, with tests on both model files' format and feature order
 - **pinned tools** (David): `altair` is a declared dependency, and ruff and ty run at the same pinned versions in pre-commit and CI
 - **cost-based recommendation** (Ruby): after each prediction the page weighs the expected loss against an editable outreach cost, success rate and value horizon, and says whether to contact the customer now, later before the contract ends, or not at all
+- **continuous deployment** (Erion): after the tests pass on `main`, GitHub Actions builds the backend and frontend images, publishes them to GitHub Container Registry and deploys them to Azure Container Apps, one service at a time to avoid Azure's request throttling (HTTP 429)
