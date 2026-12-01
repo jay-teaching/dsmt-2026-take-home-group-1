@@ -1,6 +1,9 @@
 # Telco Churn Predictions
 
-Predicts whether a telco customer will churn, using a logistic regression model trained on the IBM Telco Customer Churn dataset. A FastAPI backend serves the model and a Streamlit frontend lets you try it in the browser.
+Predicts whether a telco customer will churn, and whether contacting them pays off. A logistic regression trained on the IBM Telco Customer Churn dataset is served by a FastAPI backend, and a Streamlit frontend lets you try it in the browser.
+
+**Live app: https://frontend.mangomeadow-dbfd9d6c.belgiumcentral.azurecontainerapps.io/**<br/>
+**Documentation: https://jay-teaching.github.io/dsmt-2026-take-home-group-1/**
 
 ## Run the app
 
@@ -10,142 +13,41 @@ Requires Docker. From the repo root:
 docker compose up --build -d
 ```
 
-Then open the streamlit frontend in your browser: 
+Then open the frontend in your browser:
 
-**http://localhost:4548** if you are running it locally<br/>
-**https://(codespace-name-with-suffix)-4548.app.github.dev** if you are in a codespace <br/>
-*You can find the url under "Ports" (right next to the "Terminal" tab)*
+- **http://localhost:4548** when running locally
+- **https://(codespace-name)-4548.app.github.dev** in a Codespace, listed under **Ports** next to the **Terminal** tab
 
-The page reads like a telco account statement: the five account details (Tenure, Monthly Payment, Contract, Has Tech Support, Uses Paperless Billing) are bill line items, and Predict calls `POST /predict_both` to show the six-feature model's churn probability, with the old three-feature model's estimate underneath for comparison
-
-Stop it with:
+The backend takes a few seconds to start; the badge at the top of the page shows `Model online` once it is ready. Stop it with:
 
 ```bash
 docker compose down
 ```
 
-The backend can take a few seconds to start. A badge at the top of the page shows `Model starting` until `/health` answers, then `Model online`, and clicking Predict before that shows a short retry hint instead of an error.
+## Features
 
-## Design
+- **Churn risk score** from the six-feature model, with a Low, Moderate or High Risk tier
+- **Model comparison** with the older three-feature model's estimate for the same customer
+- **Outreach recommendation**: whether contacting the customer pays off, and when, from an editable outreach cost, success rate and remaining contract
+- **Outlier warnings and distribution charts** comparing the entered values with 7,043 historic customers
+- **Settings sidebar** with adjustable risk thresholds, a session log with CSV download, and the model card
 
-The frontend reads like a printed report rather than a dashboard: warm paper background, near-black ink and a single oxblood accent, Newsreader for prose and IBM Plex Mono for numbers, and square corners. The theme lives in `.streamlit/config.toml`, so it applies locally and in Docker alike
+| Docs | Contents |
+|---|---|
+| [Using the app](https://jay-teaching.github.io/dsmt-2026-take-home-group-1/app/) | Inputs, risk tiers, outreach rules, settings and design |
+| [API](https://jay-teaching.github.io/dsmt-2026-take-home-group-1/) | Endpoints, request bodies and responses |
+| [Models](https://jay-teaching.github.io/dsmt-2026-take-home-group-1/models/) | Features, training notebooks and how the two models compare |
+| [Development](https://jay-teaching.github.io/dsmt-2026-take-home-group-1/development/) | Running without Docker, tests, pre-commit hooks |
 
-### Settings sidebar
+## CI and deployment
 
-The sidebar holds a slider for the Moderate Risk range (40% to 60% by default, below is Low Risk and above is High Risk), its track coloured yellow, orange and red by tier, the outreach cost, success rate and value horizon for the cost-based recommendation, the predictions made this session with a CSV download, and a short model card read from `models/model_card.json`. There is no database: predictions live only in the browser session until downloaded, and the dataset is the static IBM sample. The model card is written by the retraining notebook every time it exports the model, so the training date, row count and feature list always match the model in use
+GitHub Actions on `main`:
 
-### Distribution bubbles
-
-Below the inputs, two small popovers show a histogram of tenure and of monthly payment across the historic customers, with an oxblood line at the value currently entered. The bins are saved in `models/feature_reference.json` next to the percentiles
-
-### Cost-based recommendation
-
-After each prediction the page says whether contacting the customer pays off, and when. The rules live in `frontend_lib/frontend_cost.py`:
-
-- **Expected loss** = churn probability × monthly payment × value horizon, the revenue lost if nothing is done
-- **Break-even churn probability** = outreach cost / (success rate × monthly payment × value horizon). Above it, the expected saving is larger than the cost of outreach, so the customer is worth contacting
-- **Timing**: customers keep paying until their contract ends, so the remaining contract decides when to act, not how much is at stake. With 2 months or fewer left (always the case for Month-to-Month) the advice is `Contact now`, otherwise `Contact in N months`, 2 months before the contract ends
-
-Outreach cost ($20), success rate (75%) and value horizon (12 months) are editable in the sidebar. The remaining contract is an optional input; left empty it is the full term of the chosen contract (1, 12 or 24 months). The value horizon approximates customer value, since a customer who stays is likely worth more than 12 months of payments. The recommendation is also included in the CSV download
-
-## API
-
-The backend runs on port 4547. Interactive docs are under /docs.
-
-| Method | Path | Purpose |
+| Workflow | Runs on | Does |
 |---|---|---|
-| `GET` | `/health` | Checks whether the API and both prediction models are working |
-| `GET` | `/schema` | Returns the JSON schema for the six-feature customer model |
-| `POST` | `/predict` | Returns a prediction from the six-feature model |
-| `POST` | `/predict_old` | Returns a prediction from the three-feature model |
-| `POST` | `/predict_both` | Returns predictions from both models |
-
-### Customer fields
-
-The `/predict` and `/predict_both` endpoints accept:
-
-| Field | API name | JSON type | Description |
-|---|---|---|---|
-| `tenure` | `tenure` | integer | Months the customer has stayed |
-| `MonthlyCharges` | `monthly` | number | Amount charged per month |
-| `TechSupport_yes` | `techsupport` | integer | Whether the customer has tech support (`1` or `0`) |
-| `one_year_contract` | `1year_contract` | integer | Whether the customer has a one-year contract (`1` or `0`) |
-| `two_year_contract` | `2year_contract` | integer | Whether the customer has a two-year contract (`1` or `0`) |
-| `PaperlessBilling` | `PaperlessBilling` | integer | Whether the customer uses paperless billing (`1` or `0`) |
-
-The `/predict_old` endpoint uses the three-feature customer model and accepts only:
-
-```json
-{
-  "tenure": 12,
-  "monthly": 70.5,
-  "techsupport": 1
-}
-```
-
-### Response formats
-
-`POST /predict` and `POST /predict_old` return:
-
-```json
-{"prediction": 0.42}
-```
-
-`POST /predict_both` returns:
-
-```json
-{
-  "old_prediction": 0.38,
-  "new_prediction": 0.42
-}
-```
-
-`GET /health` reports the status of the API and models. A healthy response includes test predictions from both models:
-
-```json
-{
-  "status": "healthy",
-  "api": "running",
-  "model": "working",
-  "old_test_prediction": 0.25,
-  "new_test_prediction": 0.31
-}
-```
-
-
-## The models 
-
-### 3 features model 
-A `scikit-learn` logistic regression using three features:
-
-- `tenure`: months the customer has stayed with the company
-- `MonthlyCharges`: amount charged per month
-- `TechSupport_yes`: whether the customer has tech support
-
-It is trained in `notebooks/telco_marimo.py` and saved, together with its scaler, to `models/telco_logistic_regression.joblib`.
-
-### 6 features model 
-A `scikit-learn` logistic regression using six features:
-
-- `tenure`: months the customer has stayed with the company
-- `MonthlyCharges`: amount charged per month
-- `TechSupport_yes`: whether the customer has tech support
-- `1year_contract` : if it is a 1 year binding contract
-- `2year_contract` : if it is a 2 year biding contract
-- `PaperlessBilling` : if the customer don't receive paper bills 
-
-It is trained in `notebooks/retraining_notebook.py` and saved as a scikit-learn `Pipeline` (scaler and model in one object) to `models/ext_telco_logistic_regression.joblib`.
-
-## Development
-
-Setup, running without Docker, tests and pre-commit hooks are in [docs/development.md](docs/development.md).
-
-## CI
-
-GitHub Actions runs on every push and pull request to `main`:
-
-- **Code Quality**: `ruff check`, `ruff format --check`, `ty check`
-- **Unit Tests**: `pytest`
+| Code Quality | Every push and pull request | `ruff check`, `ruff format --check`, `ty check` |
+| Unit Tests and Deployment | Pushes that change app code, models or tests | `pytest`, then builds both images to GitHub Container Registry and deploys them to Azure Container Apps |
+| Documentation | Pushes that change `docs/` or `zensical.toml` | Builds the docs with Zensical and publishes them to GitHub Pages |
 
 ## Project structure
 
@@ -161,7 +63,7 @@ frontend_lib/          Helpers for the Streamlit app, kept free of Streamlit so 
 prediction.py          Loads the model and makes predictions
 compose.yaml           Runs backend and frontend together
 docker/                Dockerfiles for backend and frontend
-docs/                  Documentation site (Zensical), API and development guide
+docs/                  Documentation site (Zensical)
 models/                Trained models, model card and historic feature percentiles and histograms
 notebooks/             Models training notebooks
 scripts/               One-off data scripts
@@ -207,3 +109,4 @@ From first commit to now, by concept rather than by commit. See `git log` for th
 - **pinned tools** (David): `altair` is a declared dependency, and ruff and ty run at the same pinned versions in pre-commit and CI
 - **cost-based recommendation** (Ruby): after each prediction the page weighs the expected loss against an editable outreach cost, success rate and value horizon, and says whether to contact the customer now, later before the contract ends, or not at all
 - **continuous deployment** (Erion): after the tests pass on `main`, GitHub Actions builds the backend and frontend images, publishes them to GitHub Container Registry and deploys them to Azure Container Apps, one service at a time to avoid Azure's request throttling (HTTP 429)
+- **documentation site** (Erion): API, app, model and development docs built with Zensical and published to GitHub Pages, leaving the README as a short overview

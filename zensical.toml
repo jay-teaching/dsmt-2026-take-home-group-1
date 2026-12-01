@@ -7,6 +7,8 @@ repo_name = "dsmt-2026-take-home-group-1"
 edit_uri = "edit/main/docs/"
 nav = [
   { "API" = "index.md" },
+  { "Using the app" = "app.md" },
+  { "Models" = "models.md" },
   { "Development" = "development.md" },
 ]
 
