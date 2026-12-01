@@ -37,11 +37,11 @@ def run_app():
     return app
 
 
-def test_page_renders_all_six_inputs():
-    """The form exposes every feature of the six-feature model."""
+def test_page_renders_all_inputs():
+    """The form exposes every model feature plus the remaining contract."""
     app = run_app()
 
-    assert len(app.number_input) == 2
+    assert len(app.main.number_input) == 3
     assert len(app.toggle) == 2
     assert len(app.selectbox) == 1
 
@@ -57,8 +57,9 @@ def test_predict_shows_probability_from_backend(post):
 
     assert post.call_args.args[0].endswith("/predict_both")
     assert app.metric[0].value == "42.4%"
-    assert app.main.caption[-2].value == "Moderate Risk"
-    assert "38.1%" in app.main.caption[-1].value
+    captions = [c.value for c in app.main.caption]
+    assert "Moderate Risk" in captions
+    assert any("38.1%" in c for c in captions)
 
 
 def test_predict_sends_selected_contract(post):
@@ -160,7 +161,7 @@ def test_sidebar_thresholds_change_the_tier(post):
     app.sidebar.slider[0].set_value((50, 80)).run()
     app.button[0].click().run()
 
-    assert app.main.caption[-2].value == "Low Risk"
+    assert "Low Risk" in [c.value for c in app.main.caption]
 
 
 def test_prediction_is_recorded_for_download(post):
@@ -185,3 +186,53 @@ def test_sidebar_shows_model_card():
 
     assert f"trained on {card['trained_on']}" in model
     assert f"{card['training_rows']:,} customers" in model
+
+
+@pytest.mark.parametrize(
+    ("probability", "remaining", "action"),
+    [
+        (0.02, None, "Not worth contacting"),
+        (0.5, None, "Contact now"),
+        (0.5, 1, "Contact now"),
+    ],
+)
+def test_recommendation_after_predicting(post, probability, remaining, action):
+    """With the default costs, a $70 Month-to-Month customer is worth contacting
+    above 3%, and with no remaining months given the full one-month term is used."""
+    post.return_value = Mock(
+        ok=True, json=lambda: {"new_prediction": probability, "old_prediction": 0.3}
+    )
+    app = run_app()
+
+    app.main.number_input[2].set_value(remaining).run()
+    app.button[0].click().run()
+
+    assert app.main.markdown[-1].value == f"**{action}**"
+    assert "Worth contacting above 3%" in app.main.caption[-1].value
+
+
+def test_remaining_contract_sets_contact_timing(post):
+    """A Two Year customer with 10 months left is contacted in 8 months."""
+    post.return_value = Mock(
+        ok=True, json=lambda: {"new_prediction": 0.5, "old_prediction": 0.3}
+    )
+    app = run_app()
+
+    app.selectbox[0].set_value(CONTRACTS[2]).run()
+    app.main.number_input[2].set_value(10).run()
+    app.button[0].click().run()
+
+    assert app.main.markdown[-1].value == "**Contact in 8 months**"
+
+
+def test_outreach_settings_move_the_threshold(post):
+    """Raising the outreach cost to $400 makes a 50% risk not worth contacting."""
+    post.return_value = Mock(
+        ok=True, json=lambda: {"new_prediction": 0.5, "old_prediction": 0.3}
+    )
+    app = run_app()
+
+    app.sidebar.number_input[0].set_value(400.0).run()
+    app.button[0].click().run()
+
+    assert app.main.markdown[-1].value == "**Not worth contacting**"
