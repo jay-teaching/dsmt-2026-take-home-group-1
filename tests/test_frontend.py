@@ -236,3 +236,17 @@ def test_outreach_settings_move_the_threshold(post):
     app.button[0].click().run()
 
     assert app.main.markdown[-1].value == "**Not worth contacting**"
+
+
+def test_unreachable_threshold_is_not_shown_above_100_percent(post):
+    """When outreach costs more than any churn risk can justify, no threshold
+    above 100% is shown."""
+    post.return_value = Mock(
+        ok=True, json=lambda: {"new_prediction": 0.9, "old_prediction": 0.3}
+    )
+    app = run_app()
+
+    app.sidebar.number_input[0].set_value(1000.0).run()
+    app.button[0].click().run()
+
+    assert "even at 100% churn" in app.main.caption[-1].value
