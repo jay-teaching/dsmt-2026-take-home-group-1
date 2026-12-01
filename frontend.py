@@ -7,6 +7,15 @@ import altair as alt
 import requests
 import streamlit as st
 
+from frontend_lib.frontend_cost import (
+    CONTRACT_MONTHS,
+    OUTREACH_COST,
+    SUCCESS_RATE,
+    VALUE_HORIZON,
+    break_even_probability,
+    expected_loss,
+    recommendation,
+)
 from frontend_lib.frontend_history import to_csv
 from frontend_lib.frontend_payload import CONTRACTS, build_payload
 from frontend_lib.frontend_reference import is_unusual, load_reference, percentile_rank
@@ -37,6 +46,15 @@ st.html(
     f"#d9a92e {low_cut}%, #cc6e2a {low_cut}% {high_cut}%, #a8322d {high_cut}%)"
     " !important}"
     "</style>"
+)
+outreach_cost = st.sidebar.number_input(
+    "Outreach cost, $", min_value=0.0, value=OUTREACH_COST, step=5.0
+)
+success_rate = st.sidebar.number_input(
+    "Success rate, %", min_value=1, max_value=100, value=round(SUCCESS_RATE * 100)
+)
+value_horizon = st.sidebar.number_input(
+    "Value horizon, months", min_value=1, max_value=120, value=VALUE_HORIZON
 )
 
 
@@ -100,6 +118,17 @@ with st.container(border=True):
     )
     contract = line_item("Contract", "Commitment Term").selectbox(
         "contract", CONTRACTS, label_visibility="collapsed"
+    )
+    full_term = CONTRACT_MONTHS[contract]
+    remaining_months = line_item(
+        "Remaining Contract", "Months left, empty means full term"
+    ).number_input(
+        "remaining contract",
+        min_value=1,
+        max_value=full_term,
+        value=None,
+        placeholder=f"{full_term}",
+        label_visibility="collapsed",
     )
     has_tech_support = toggle_item(
         "Has Tech Support",
@@ -167,6 +196,22 @@ for name, value, unit, key in (
             "Treat the prediction with care."
         )
 
+
+def render_recommendation(probability: float) -> str:
+    """Show whether outreach pays off for this customer, and when to make it."""
+    break_even = break_even_probability(
+        outreach_cost, monthly_charges, success_rate / 100, value_horizon
+    )
+    action = recommendation(probability, break_even, remaining_months or full_term)
+    loss = expected_loss(probability, monthly_charges, value_horizon)
+    st.markdown(f"**{action}**")
+    st.caption(
+        f"Expected loss ${loss:,.0f} without outreach. "
+        f"Worth contacting above {break_even:.0%} churn probability."
+    )
+    return action
+
+
 if st.button("Predict", type="primary"):
     payload = build_payload(
         tenure=tenure,
@@ -185,6 +230,7 @@ if st.button("Predict", type="primary"):
         if response.ok:
             result = response.json()
             render_risk_score(result["new_prediction"], result["old_prediction"])
+            action = render_recommendation(result["new_prediction"])
             predictions.append(
                 {
                     "time": datetime.now().strftime("%Y-%m-%d %H:%M"),
@@ -198,6 +244,7 @@ if st.button("Predict", type="primary"):
                     "risk_tier": risk_tier(
                         result["new_prediction"], low_cut / 100, high_cut / 100
                     ),
+                    "recommendation": action,
                 }
             )
         else:
