@@ -205,10 +205,11 @@ def render_recommendation(probability: float) -> str:
     action = recommendation(probability, break_even, remaining_months or full_term)
     loss = expected_loss(probability, monthly_charges, value_horizon)
     st.markdown(f"**{action}**")
-    st.caption(
-        f"Expected loss ${loss:,.0f} without outreach. "
-        f"Worth contacting above {break_even:.0%} churn probability."
-    )
+    if break_even < 1:
+        threshold = f"Worth contacting above {break_even:.0%} churn probability."
+    else:
+        threshold = "Outreach costs more than it can save, even at 100% churn."
+    st.caption(f"Expected loss ${loss:,.0f} without outreach. {threshold}")
     return action
 
 
