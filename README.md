@@ -32,11 +32,21 @@ The frontend reads like a printed report rather than a dashboard: warm paper bac
 
 ### Settings sidebar
 
-The sidebar holds a slider for the Moderate Risk range (40% to 60% by default, below is Low Risk and above is High Risk), its track coloured yellow, orange and red by tier, the predictions made this session with a CSV download, and a short model card read from `models/model_card.json`. There is no database: predictions live only in the browser session until downloaded, and the dataset is the static IBM sample. The model card is written by the retraining notebook every time it exports the model, so the training date, row count and feature list always match the model in use
+The sidebar holds a slider for the Moderate Risk range (40% to 60% by default, below is Low Risk and above is High Risk), its track coloured yellow, orange and red by tier, the outreach cost, success rate and value horizon for the cost-based recommendation, the predictions made this session with a CSV download, and a short model card read from `models/model_card.json`. There is no database: predictions live only in the browser session until downloaded, and the dataset is the static IBM sample. The model card is written by the retraining notebook every time it exports the model, so the training date, row count and feature list always match the model in use
 
 ### Distribution bubbles
 
 Below the inputs, two small popovers show a histogram of tenure and of monthly payment across the historic customers, with an oxblood line at the value currently entered. The bins are saved in `models/feature_reference.json` next to the percentiles
+
+### Cost-based recommendation
+
+After each prediction the page says whether contacting the customer pays off, and when. The rules live in `frontend_lib/frontend_cost.py`:
+
+- **Expected loss** = churn probability × monthly payment × value horizon, the revenue lost if nothing is done
+- **Break-even churn probability** = outreach cost / (success rate × monthly payment × value horizon). Above it, the expected saving is larger than the cost of outreach, so the customer is worth contacting
+- **Timing**: customers keep paying until their contract ends, so the remaining contract decides when to act, not how much is at stake. With 2 months or fewer left (always the case for Month-to-Month) the advice is `Contact now`, otherwise `Contact in N months`, 2 months before the contract ends
+
+Outreach cost ($20), success rate (75%) and value horizon (12 months) are editable in the sidebar. The remaining contract is an optional input; left empty it is the full term of the chosen contract (1, 12 or 24 months). The value horizon approximates customer value, since a customer who stays is likely worth more than 12 months of payments. The recommendation is also included in the CSV download
 
 ## API
 
@@ -185,6 +195,7 @@ Tests cover every module, one test file each in `tests/`:
 - `test_frontend_payload.py`: form values map to the `/predict` body the backend schema accepts
 - `test_frontend_risk.py`: probabilities land in the right risk tier, including custom thresholds
 - `test_frontend_history.py`: the session's predictions export to CSV
+- `test_frontend_cost.py`: expected loss, break-even churn probability and contact timing follow the cost rules
 - `test_frontend_reference.py`: the historic percentiles and histograms are complete and ranked correctly
 - `test_frontend.py`: the Streamlit page itself through `AppTest`, with the backend calls mocked so no server is needed
 
@@ -201,6 +212,7 @@ GitHub Actions runs on every push and pull request to `main`:
 backend.py             FastAPI app
 frontend.py            Streamlit app
 frontend_lib/          Helpers for the Streamlit app, kept free of Streamlit so they can be unit tested
+  frontend_cost.py       Recommends whether and when to contact a customer from outreach cost and contract
   frontend_history.py    Exports the predictions of a session as CSV
   frontend_payload.py    Maps frontend form values to the /predict request body
   frontend_reference.py  Ranks entered values against historic customers and flags unusual ones
@@ -251,3 +263,4 @@ From first commit to now, by concept rather than by commit. See `git log` for th
 - **docs that match the code** (David): the README describes the pre-commit hooks as checks, uses the labels and toggle text the page really shows, lists what each test file covers, and the notebook describes `PaperlessBilling` and the contract features correctly
 - **portable, explicit model loading** (David): `prediction.py` and the three-feature notebook find their files from their own location, and the six-feature pipeline is used whole instead of taken apart by step name, with tests on both model files' format and feature order
 - **pinned tools** (David): `altair` is a declared dependency, and ruff and ty run at the same pinned versions in pre-commit and CI
+- **cost-based recommendation** (Ruby): after each prediction the page weighs the expected loss against an editable outreach cost, success rate and value horizon, and says whether to contact the customer now, later before the contract ends, or not at all
