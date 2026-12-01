@@ -2,14 +2,17 @@
 
 The app runs on [Azure Container Apps](https://learn.microsoft.com/azure/container-apps/), one container app per service:
 
-| Container app | Image | Port |
-|---|---|---|
-| `frontend` | `ghcr.io/jay-teaching/dsmt-2026-take-home-group-1-frontend` | 4548 |
-| `backend` | `ghcr.io/jay-teaching/dsmt-2026-take-home-group-1-backend` | 4547 |
+| Container app | Image | Port | Access |
+|---|---|---|---|
+| `frontend` | `ghcr.io/jay-teaching/dsmt-2026-take-home-group-1-frontend` | 4548 | Public |
+| `backend` | `ghcr.io/jay-teaching/dsmt-2026-take-home-group-1-backend` | 4547 | Internal, frontend only |
 
 Both live in the resource group `telco-churn-docs`, region Belgium Central.
 
 **Live app:** <https://frontend.mangomeadow-dbfd9d6c.belgiumcentral.azurecontainerapps.io/>
+
+!!! warning "Only the frontend is public"
+    The live link opens the frontend. The backend has no public address: only the frontend can reach it, so the [API](api.md) can't be called directly on Azure.
 
 ## How a deploy works
 

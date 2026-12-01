@@ -4,7 +4,7 @@ Predicts whether a telco customer will churn, and whether contacting them pays o
 
 ![Churn prediction page with settings sidebar, account details and a Moderate Risk result](docs/assets/app-screenshot.png)
 
-**Live app: https://frontend.mangomeadow-dbfd9d6c.belgiumcentral.azurecontainerapps.io/**<br/>
+**Live app: https://frontend.mangomeadow-dbfd9d6c.belgiumcentral.azurecontainerapps.io/** (only the frontend is public, the backend is reachable only from the frontend)<br/>
 **Documentation: https://jay-teaching.github.io/dsmt-2026-take-home-group-1/**
 
 ## Run the app
@@ -36,8 +36,8 @@ docker compose down
 
 | Docs | Contents |
 |---|---|
-| [Using the app](https://jay-teaching.github.io/dsmt-2026-take-home-group-1/app/) | Inputs, risk tiers, outreach rules, settings and design |
-| [API](https://jay-teaching.github.io/dsmt-2026-take-home-group-1/) | Endpoints, request bodies and responses |
+| [Using the app](https://jay-teaching.github.io/dsmt-2026-take-home-group-1/) | Inputs, risk tiers, outreach rules, settings and design |
+| [API](https://jay-teaching.github.io/dsmt-2026-take-home-group-1/api/) | Endpoints, request bodies and responses |
 | [Models](https://jay-teaching.github.io/dsmt-2026-take-home-group-1/models/) | Features, training notebooks and how the two models compare |
 | [Development](https://jay-teaching.github.io/dsmt-2026-take-home-group-1/development/) | Running without Docker, tests, pre-commit hooks |
 | [Azure deployment](https://jay-teaching.github.io/dsmt-2026-take-home-group-1/azure/) | How pushes to `main` reach Azure Container Apps, logs and rollbacks |

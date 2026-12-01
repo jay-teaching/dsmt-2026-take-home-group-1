@@ -1,13 +1,13 @@
 [project]
-site_name = "Telco Churn Predictions API"
+site_name = "Telco Churn Predictions"
 site_description = "Endpoints and request formats for the churn prediction backend"
 site_url = "https://jay-teaching.github.io/dsmt-2026-take-home-group-1/"
 repo_url = "https://github.com/jay-teaching/dsmt-2026-take-home-group-1"
 repo_name = "dsmt-2026-take-home-group-1"
 edit_uri = "edit/main/docs/"
 nav = [
-  { "API" = "index.md" },
-  { "Using the app" = "app.md" },
+  { "Using the app" = "index.md" },
+  { "API" = "api.md" },
   { "Models" = "models.md" },
   { "Development" = "development.md" },
   { "Azure deployment" = "azure.md" },
