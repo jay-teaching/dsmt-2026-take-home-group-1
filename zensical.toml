@@ -10,6 +10,7 @@ nav = [
   { "Using the app" = "app.md" },
   { "Models" = "models.md" },
   { "Development" = "development.md" },
+  { "Azure deployment" = "azure.md" },
 ]
 
 [project.theme]
@@ -51,5 +52,7 @@ toc.permalink = true
 pymdownx.details = {}
 pymdownx.highlight.anchor_linenums = true
 pymdownx.inlinehilite = {}
-pymdownx.superfences = {}
+pymdownx.superfences.custom_fences = [
+  { name = "mermaid", class = "mermaid", format = "pymdownx.superfences.fence_code_format" },
+]
 pymdownx.tabbed.alternate_style = true
