@@ -2,6 +2,8 @@
 
 The page reads like a telco account statement. Enter a customer's account details, click **Predict**, and the page shows their churn risk and whether contacting them pays off.
 
+![Churn prediction page with settings sidebar, account details and a Moderate Risk result](assets/app-screenshot.png)
+
 !!! note "Model starting"
     The backend takes a few seconds to start. The badge at the top of the page shows `Model starting` until `/health` answers, then `Model online`. Clicking **Predict** before that shows a retry hint instead of an error.
 

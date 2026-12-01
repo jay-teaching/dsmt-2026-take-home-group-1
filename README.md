@@ -2,6 +2,8 @@
 
 Predicts whether a telco customer will churn, and whether contacting them pays off. A logistic regression trained on the IBM Telco Customer Churn dataset is served by a FastAPI backend, and a Streamlit frontend lets you try it in the browser.
 
+![Churn prediction page with settings sidebar, account details and a Moderate Risk result](docs/assets/app-screenshot.png)
+
 **Live app: https://frontend.mangomeadow-dbfd9d6c.belgiumcentral.azurecontainerapps.io/**<br/>
 **Documentation: https://jay-teaching.github.io/dsmt-2026-take-home-group-1/**
 
