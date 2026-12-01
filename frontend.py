@@ -23,6 +23,7 @@ from frontend_lib.frontend_risk import HIGH_FROM, LOW_BELOW, risk_tier
 
 BACKEND_URL = os.getenv("BACKEND_URL", "http://localhost:8000")
 MODEL_CARD = Path(__file__).parent / "models" / "model_card.json"
+HEALTH_POLL_SECONDS = 3
 
 st.set_page_config(page_title="churn outlook", layout="centered")
 
@@ -66,10 +67,18 @@ def backend_is_up() -> bool:
         return False
 
 
+@st.fragment(run_every=HEALTH_POLL_SECONDS)
+def wait_for_backend() -> None:
+    """Show the starting badge and recheck on a timer, rerunning the page once up."""
+    if backend_is_up():
+        st.rerun()
+    st.badge("Model starting", color="orange")
+
+
 if backend_is_up():
     st.badge("Model online", color="green")
 else:
-    st.badge("Model starting", color="orange")
+    wait_for_backend()
 
 st.title("Churn Prediction")
 st.write("Please filll in customer details below to check the churn probability.")
