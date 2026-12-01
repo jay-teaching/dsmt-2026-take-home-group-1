@@ -16,6 +16,7 @@ COLUMNS = (
     "churn_probability",
     "previous_model",
     "risk_tier",
+    "recommendation",
 )
 
 

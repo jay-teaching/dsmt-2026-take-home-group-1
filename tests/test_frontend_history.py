@@ -15,6 +15,7 @@ RECORD = {
     "churn_probability": 0.24,
     "previous_model": 0.31,
     "risk_tier": "Low Risk",
+    "recommendation": "Contact in 10 months",
 }
 
 
