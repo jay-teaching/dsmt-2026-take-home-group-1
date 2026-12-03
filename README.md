@@ -42,6 +42,38 @@ docker compose down
 | [Development](https://jay-teaching.github.io/dsmt-2026-take-home-group-1/development/) | Running without Docker, tests, pre-commit hooks |
 | [Azure deployment](https://jay-teaching.github.io/dsmt-2026-take-home-group-1/azure/) | How pushes to `main` reach Azure Container Apps, logs and rollbacks |
 
+## How we planned the implementation
+
+Before building, we split the project into four paths: the app itself, and three CI pipeline paths that check, ship and document it.
+
+![Plan of the four paths: The App, then the CI pipeline split into Code Quality and Tests, Deployment to Azure, and Docs](docs/assets/implementation-plan.png)
+
+**1. The App** is built in order, each step using the one before:
+
+1. Tweak the model in a marimo notebook and export it as a `.joblib` file once we are happy with it ([notebooks/](notebooks/), [models/](models/))
+2. Load the `.joblib` file in [prediction.py](prediction.py) and write the functions that use the model, such as `new_make_prediction`
+3. Build a FastAPI backend whose endpoints call those functions ([backend.py](backend.py), for example `POST /predict`)
+4. Build a Streamlit frontend that calls the backend ([frontend.py](frontend.py))
+5. Containerise backend and frontend so both run locally with one `docker compose up` ([compose.yaml](compose.yaml), [docker/](docker/))
+
+**2. Code Quality and Tests** guard every change:
+
+1. The test suite covers the prediction functions with pytest and the backend through FastAPI's `TestClient` ([tests/](tests/))
+2. Linting, formatting, import sorting and type checking run with ruff and ty
+3. Checks and tests fail loudly and turn the pipeline red. They never change code automatically in the pipeline, since fixing code there would be bad practice
+
+**3. Deployment to Azure** ships only tested code:
+
+1. Deployment depends on the tests: if they fail, nothing is deployed
+2. Both images are built and pushed to the GitHub Container Registry, tagged with the commit SHA
+3. The latest images are deployed to Azure Container Apps, the backend as internal and the frontend as public
+4. In the first-time setup, the frontend's public URL is linked at the top of this README, so anyone can open the app
+
+**4. Docs** explain the project to others:
+
+1. Documentation written in Zensical and deployed to GitHub Pages ([docs/](docs/), [zensical.toml](zensical.toml))
+2. This README, kept up to date with the repo
+
 ## CI and deployment
 
 GitHub Actions on `main`:
