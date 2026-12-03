@@ -4,7 +4,10 @@ Predicts whether a telco customer will churn, and whether contacting them pays o
 
 ![Churn prediction page with settings sidebar, account details and a Moderate Risk result](docs/assets/app-screenshot.png)
 
-**Live app: https://frontend.mangomeadow-dbfd9d6c.belgiumcentral.azurecontainerapps.io/** (only the frontend is public, the backend is reachable only from the frontend)<br/>
+**Live app: https://frontend.mangomeadow-dbfd9d6c.belgiumcentral.azurecontainerapps.io/** 
+  - Please be patient and wait a couple of seconds when opening the link, the containers are likely cold starting. :)
+  - Only the frontend container is public. The backend is reachable only from the frontend.<br/>
+
 **Documentation: https://jay-teaching.github.io/dsmt-2026-take-home-group-1/**
 
 ## Run the app
