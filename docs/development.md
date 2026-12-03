@@ -16,11 +16,11 @@ In a dev container or Codespace the hooks are installed automatically.
 In two terminals:
 
 ```bash
-uv run fastapi dev backend.py        # backend on port 8000
-uv run streamlit run frontend.py     # frontend, talks to localhost:8000 by default
+uv run fastapi dev backend.py --port 4547   # backend on port 4547, same as Docker
+uv run streamlit run frontend.py            # frontend, talks to localhost:4547 by default
 ```
 
-The frontend reads the backend address from the `BACKEND_URL` environment variable.
+To point the frontend at another backend, set `BACKEND_URL`, for example `BACKEND_URL=http://localhost:9000 uv run streamlit run frontend.py`.
 
 ## Other commands
 

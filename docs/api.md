@@ -1,9 +1,9 @@
 # Telco Churn Predictions API
 
-The backend runs on port 4547 with Docker, or 8000 with `fastapi dev`. Interactive docs are at `/docs`.
+The backend runs on port 4547. Interactive docs are at `/docs`.
 
 !!! warning "The live backend is private"
-    On Azure the backend only accepts traffic from the frontend, so these endpoints can't be called from the internet. Use them against a local backend: port 4547 with `docker compose`, or 8000 with `fastapi dev`.
+    On Azure the backend only accepts traffic from the frontend, so these endpoints can't be called from the internet. Use them against a local backend on port 4547.
 
 | Method | Path | Purpose |
 |---|---|---|
