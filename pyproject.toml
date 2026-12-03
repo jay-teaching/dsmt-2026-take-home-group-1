@@ -32,9 +32,7 @@ extend-select = ["I"]
 # Ruff's default rules flag two things that marimo writes on purpose: the bare
 # `return` at the end of a cell (PLR1711) and a cell's last line, which marimo
 # displays (B018).
-# Azure's HTTP trigger template calls `logging.info(...)` directly (LOG015), so
-# that check is off as well.
-ignore = ["PLR1711", "B018", "LOG015"]
+ignore = ["PLR1711", "B018"]
 
 [tool.pytest.ini_options]
 # Tests import top-level modules such as `prediction`, so the repo root must be

@@ -1,9 +1,10 @@
-"""
-Minimal Azure Functions predictor for the Telco churn models.
-This module contains two functions, `old_make_prediction` and `new_make_prediction`, which can be used to make predictions using the old and new Telco churn models, respectively.
-Each function takes keyword arguments corresponding to the features used in the respective model and returns the predicted probability of churn.
+"""Churn predictors for the Telco models, used by the FastAPI backend.
 
-to futher deatils please refer to the dedicated NOTEBOOKS in the `notebooks` directory, which provide a comprehensive overview of the model training and evaluation process.
+`old_make_prediction` uses the three-feature model and `new_make_prediction`
+the six-feature model. Each takes the model's features as keyword arguments and
+returns the predicted probability of churn.
+
+For details on training and evaluation, see the notebooks in `notebooks/`.
 """
 
 from pathlib import Path
