@@ -1,10 +1,7 @@
-"""API for making churn predictions using a FastAPI server.
+"""FastAPI backend that serves churn predictions from both Telco models.
 
-Add fastapi and uvicorn to your environment with:
-    uv add fastapi uvicorn
-
-To serve the API, run:
-    uv run uvicorn api:app --reload
+Run it locally on port 4547 with:
+    uv run fastapi dev backend.py --port 4547
 """
 
 from fastapi import FastAPI
@@ -72,6 +69,7 @@ def predict_schema():
 
 @app.get("/health")
 def health_check():
+    """Return 200 if both models can predict, otherwise 503."""
     try:
         old_test_prediction = old_make_prediction(
             tenure=0,
