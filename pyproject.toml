@@ -4,21 +4,27 @@ version = "0.1.0"
 description = "Predicting churn in a telco"
 readme = "README.md"
 requires-python = ">=3.12"
-dependencies = [
-    "altair>=6.3.0",
+dependencies = []
+
+# Each Docker image installs only its own group; `uv sync` installs them all
+[dependency-groups]
+backend = [
     "fastapi[standard]>=0.165.0",
     "joblib>=1.6.0",
-    "marimo>=0.25.2",
-    "matplotlib>=3.11.2",
     "pandas>=3.1.0",
-    "requests>=2.34.2",
     "scikit-learn>=1.9.1",
-    "seaborn>=0.13.2",
-    "streamlit>=1.67.0",
     "uvicorn>=0.54.0",
 ]
-
-[dependency-groups]
+frontend = [
+    "altair>=6.3.0",
+    "requests>=2.34.2",
+    "streamlit>=1.67.0",
+]
+notebooks = [
+    "marimo>=0.25.2",
+    "matplotlib>=3.11.2",
+    "seaborn>=0.13.2",
+]
 dev = [
     "pre-commit>=4.7.0",
     "pytest>=9.2.0",
@@ -26,6 +32,9 @@ dev = [
 docs = [
     "zensical>=0.1.4",
 ]
+
+[tool.uv]
+default-groups = ["backend", "frontend", "notebooks", "dev"]
 
 [tool.ruff.lint]
 extend-select = ["I"]
